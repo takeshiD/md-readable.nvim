@@ -439,6 +439,7 @@ function M.render(document, opts)
         end
         ctx.emit(pieces, block.start_row, true)
       else
+        local heading_row = #result.lines
         for row = block.start_row, (block.type == "heading" and block.start_row or block.end_row - 1) do
           local display_row = ctx.emit(require("md-readable.renderers.text").pieces(block, doc, row, opts), row, true)
           for _, link in ipairs(doc.links) do
@@ -453,14 +454,9 @@ function M.render(document, opts)
             end
           end
         end
-        -- H1/H2 get a display-only rule so structure does not depend on color.
-        if block.type == "heading" and block.level <= 2 and opts.heading_rules ~= false then
-          ctx.emit({
-            {
-              text = string.rep(block.level == 1 and "═" or "─", width),
-              group = "MdReadableHeading" .. block.level,
-            },
-          }, block.end_row - 1, false)
+        -- A display-only rule (H1/H2 by default) so structure does not depend on color.
+        if block.type == "heading" then
+          require("md-readable.renderers.heading").rule(block, ctx, width, heading_row)
         end
       end
     end

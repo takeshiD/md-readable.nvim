@@ -120,7 +120,8 @@ local M = {}
 ---@field keymaps table<string, MdReadableKeymapSpec> Resolved reading-buffer keymaps
 ---@field use_default_keymaps boolean
 ---@field theme string "default", "dark", "light"
----@field heading_rules boolean
+---@field heading_rules boolean Deprecated: false turns every headings.*.rule off
+---@field headings table<MdReadableHeadingKey, MdReadableHeadingStyle> Decoration per heading level
 ---@field center boolean
 ---@field links MdReadableConfigLinks
 ---@field navigation MdReadableConfigNavigation
@@ -228,7 +229,8 @@ local M = {}
 ---@field keymaps? boolean|table<string, MdReadableKeymapSpec> false installs none, true keeps the defaults
 ---@field use_default_keymaps? boolean
 ---@field theme? string
----@field heading_rules? boolean
+---@field heading_rules? boolean Deprecated; use headings.h1.rule = false, ...
+---@field headings? table<MdReadableHeadingKey, MdReadableUserHeadingStyle>
 ---@field center? boolean
 ---@field links? MdReadableUserConfigLinks
 ---@field layout? MdReadableLayout Deprecated; ignored (one contents panel)
@@ -255,6 +257,17 @@ M.defaults = {
   use_default_keymaps = true,
   theme = "default",
   heading_rules = true,
+  -- Decoration per heading level: a marker before the text, the rule below
+  -- it ("body" wide or as wide as the "text"), alignment, and `hl` (a group
+  -- name, or attributes such as { fg = "#ffcc66", italic = true }).
+  headings = {
+    h1 = { prefix = "", rule = "═", rule_width = "body", align = "left" },
+    h2 = { prefix = "", rule = "─", rule_width = "body", align = "left" },
+    h3 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+    h4 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+    h5 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+    h6 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+  },
   center = true,
   links = { enable = true, icons = "unicode" }, -- "unicode", "ascii", false, or { external = "..", ... }
   navigation = {
@@ -360,6 +373,17 @@ function M.setup(opts)
     end
   end
   M.normalize(value, opts)
+  -- The former switch turns off the rules the user did not set themselves.
+  if opts.heading_rules == false then
+    for level = 1, 6 do
+      local key = "h" .. level
+      if ((opts.headings or {})[key] or {}).rule == nil and value.headings[key] then
+        value.headings[key].rule = false
+      end
+    end
+  end
+  local headings_err = require("md-readable.renderers.heading").validate(value.headings)
+  assert(not headings_err, headings_err)
   for _, name in ipairs({
     "links",
     "table",

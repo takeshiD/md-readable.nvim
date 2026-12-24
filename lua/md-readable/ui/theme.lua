@@ -124,6 +124,15 @@ function M.highlights()
   for group, value in pairs(require("md-readable.ui.alerts").highlights(require("md-readable.config").options.alerts)) do
     result[group] = value
   end
+  local headings = require("md-readable.config").options.headings
+  for group, value in
+    pairs(require("md-readable.renderers.heading").highlights(headings, function(name)
+      local link = result[name].link
+      return link and resolve(tostring(link)) or result[name]
+    end))
+  do
+    result[group] = value
+  end
   return result
 end
 
@@ -223,6 +232,15 @@ function M.apply(win, name, opts)
     for group, value in pairs(require("md-readable.ui.alerts").highlights(opts.alerts, background)) do
       definitions[group] = value
     end
+  end
+  -- headings.*.hl of this session, over the reading theme's heading colors.
+  for group, value in
+    pairs(require("md-readable.renderers.heading").highlights(opts.headings, function(group_name)
+      return definitions[group_name] and not definitions[group_name].link and definitions[group_name]
+        or resolve(group_name)
+    end))
+  do
+    definitions[group] = value
   end
   for group, value in pairs(opts.highlights or {}) do
     definitions[group] = value

@@ -120,8 +120,30 @@ is fixed only when used to invoke the command. Coefficient defaults to 0.5,
 paragraph span to 0. Focus and themes affect only reading windows.
 
 Headings use a separate highlight per level. H1 and H2 are followed by a
-display-only rule (= and - style), disabled with heading_rules = false. The
-contents panel shows # markers per level with the same highlights.
+display-only rule (= and - style) by default. The contents panel shows #
+markers per level with the same highlights.
+
+The headings option decorates each level h1 .. h6; set only what changes:
+
+    prefix      Marker before the heading text ("# ", "▌ "); default "".
+    rule        Characters repeated on the row below the heading, or false.
+                Defaults: "═" for h1, "─" for h2, false for h3 .. h6.
+    rule_width  "body" (default): as wide as the body. "text": as wide as
+                the heading text.
+    align       "left" (default) or "center".
+    hl          A highlight group name to follow, or a table of attributes
+                ({ fg = "#ffcc66", italic = true }) merged over the theme's
+                color of that level. Applies on every reading theme; the
+                highlights option still overrides it.
+
+    require('md-readable').setup({ headings = {
+      h1 = { align = 'center', rule = '━', rule_width = 'text' },
+      h2 = { prefix = '▌ ', rule = false, hl = { fg = '#73d0ff' } },
+    } })
+
+Markers and rules are decoration without source text: copying a heading
+copies its Markdown source. heading_rules = false (deprecated) still turns
+off every rule that headings does not set explicitly.
 
 HIGHLIGHTS                                           *md-readable-highlights*
 
@@ -214,8 +236,13 @@ CONFIGURATION                                            *md-readable-setup*
       width = 100,
       keymaps = {},
       use_default_keymaps = true,
-      heading_rules = true,
       center = true,
+      headings = {
+        h1 = { prefix = '', rule = '═', rule_width = 'body', align = 'left' },
+        h2 = { prefix = '', rule = '─', rule_width = 'body', align = 'left' },
+        h3 = { prefix = '', rule = false, rule_width = 'body', align = 'left' },
+        -- h4, h5 and h6 as h3
+      },
       links = { enable = true, icons = 'unicode' },
       navigation = {
         follow = true, -- contents start closed; gn / gO toggle

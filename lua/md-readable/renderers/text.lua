@@ -12,8 +12,13 @@ function M.pieces(block, document, row, opts)
   local function prefix(text, group)
     pieces[#pieces + 1] = { text = text, group = group }
   end
+  local heading_style
   if block.type == "heading" then
     start = block.text_col or 0
+    heading_style = require("md-readable.renderers.heading").style(opts, block.level)
+    if heading_style.prefix ~= "" then
+      prefix(heading_style.prefix, "MdReadableHeading" .. block.level)
+    end
   elseif block.type == "quote" then
     local a = line:match("^%s*([>%s]+)") or ""
     local _, depth = a:gsub(">", "")
@@ -39,6 +44,17 @@ function M.pieces(block, document, row, opts)
       item.group = "MdReadableHeading" .. block.level
     end
     pieces[#pieces + 1] = item
+  end
+  if heading_style then
+    local cells = 0
+    for _, item in ipairs(pieces) do
+      cells = cells + vim.fn.strdisplaywidth(item.text)
+    end
+    local width = math.max(1, (opts or {}).width or 80)
+    local padding = require("md-readable.renderers.heading").padding(heading_style, cells, width)
+    if padding > 0 then
+      table.insert(pieces, 1, { text = string.rep(" ", padding) })
+    end
   end
   return pieces
 end
