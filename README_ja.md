@@ -119,6 +119,10 @@ require("md-readable").setup({
   -- 読書bufferのキーマップ。後述の「キーマップ」を参照
   keymaps = {},
   use_default_keymaps = true,
+  -- true: 読書windowのステータス行に「ファイル › 現在の節」・位置・ヘルプのキーを表示する。
+  -- false(既定)は自分のステータス行をそのまま使う。どちらでも読書bufferの名前は
+  -- md-readable://<ファイル名> になる
+  statusline = false,
 
   links = {
     enable = true,

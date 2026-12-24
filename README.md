@@ -119,6 +119,10 @@ require("md-readable").setup({
   -- Reading-buffer keymaps; see Keymaps below
   keymaps = {},
   use_default_keymaps = true,
+  -- true: the reading window shows "file › section", the position and the
+  -- help key in its own status line. false keeps your status line as it is;
+  -- the reading buffer is named md-readable://<file> either way
+  statusline = false,
 
   links = {
     enable = true,

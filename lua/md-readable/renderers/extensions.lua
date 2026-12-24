@@ -4,7 +4,7 @@ local M = {}
 ---@field document MdReadableDocument Document being rendered (nested for container bodies)
 ---@field opts MdReadableRenderOptions
 ---@field result MdReadableRendered
----@field emit fun(pieces:MdReadableRenderPiece[], source_row:integer, wrap?:boolean):integer Returns the first display row
+---@field emit fun(pieces:MdReadableRenderPiece[], source_row:integer, wrap?:boolean|'char'):integer Returns the first display row
 ---@field body fun(start_row:integer, end_row:integer, indent?:integer, strip_quote?:boolean) Renders source rows [start_row, end_row)
 ---@class MdReadableRenderedControl
 ---@field row integer Display row

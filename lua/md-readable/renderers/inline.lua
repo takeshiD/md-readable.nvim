@@ -4,6 +4,7 @@ local M = {}
 ---@class MdReadableRenderPiece
 ---@field text string
 ---@field group? string Highlight group
+---@field hang? 'indent'|'repeat' Leading decoration: continuation lines are indented by its width, or repeat it
 ---@field kind? MdReadableRenderPieceKind Defaults to 'text'
 ---@field source_start? integer Absent for decoration
 ---@field source_end? integer Exclusive

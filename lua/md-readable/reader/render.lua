@@ -78,7 +78,7 @@ function M.render(document, opts)
   ---@param source_a? integer nil for decoration (no segment)
   ---@param source_b? integer
   local function add_segment(item, row, a, b, source_row, source_a, source_b)
-    if source_a == nil then
+    if source_a == nil or a == b then
       return
     end
     ---@cast source_b integer
@@ -115,7 +115,7 @@ function M.render(document, opts)
   end
   ---@param pieces MdReadableRenderPiece[]
   ---@param source_row integer
-  ---@param wrap? boolean false keeps the pieces on one display line
+  ---@param wrap? boolean|'char' false keeps the pieces on one display line; "char" may break inside words (code)
   ---@return integer first_row First emitted display row (0-based)
   function ctx.emit(pieces, source_row, wrap)
     local first_row, line, cells, row = #result.lines, "", 0, #result.lines
@@ -129,17 +129,56 @@ function M.render(document, opts)
       row, line, cells = #result.lines, "", 0
       contributors, seen = {}, {}
     end
+    -- Lines break between words. Continuation lines of a list item or a
+    -- quotation start under its text: `hang` pieces are indented or repeated.
+    local breaks, skipped, hang, position = {}, {}, {}, 0
+    if wrap ~= false then
+      local chars, base = {}, 0
+      for index, item in ipairs(pieces) do
+        if item.hang and #hang == index - 1 then
+          hang[#hang + 1] = item
+          base = base + vim.fn.strdisplaywidth(item.text)
+        end
+        for at = 0, vim.fn.strchars(item.text, true) - 1 do
+          local char = vim.fn.strcharpart(item.text, at, 1, true)
+          chars[#chars + 1] = {
+            text = (char == "\n" or char == "\r") and " " or char,
+            width = char == "\t" and (opts.tabstop or 4) or vim.fn.strdisplaywidth(char),
+            forced = rawget(item, "line_break"),
+          }
+        end
+      end
+      if base * 2 > width then
+        hang, base = {}, 0
+      end
+      breaks, skipped = require("md-readable.reader.wrap").breaks(chars, width, base, wrap == "char")
+    end
+    local function continue_line()
+      flush()
+      for _, item in ipairs(hang) do
+        local start = #line
+        line = line .. (item.hang == "repeat" and item.text or string.rep(" ", vim.fn.strdisplaywidth(item.text)))
+        cells = cells + vim.fn.strdisplaywidth(item.text)
+        if item.hang == "repeat" and item.group then
+          result.highlights[#result.highlights + 1] =
+            { row = row, start_col = start, end_col = #line, group = item.group }
+        end
+      end
+    end
     for _, item in ipairs(pieces) do
       local consumed = 0
       for index = 0, vim.fn.strchars(item.text, true) - 1 do
+        position = position + 1
         local char = vim.fn.strcharpart(item.text, index, 1, true)
         if char == "\n" or char == "\r" then
           char = " "
         end
         local display = char == "\t" and string.rep(" ", (opts.tabstop or 4) - cells % (opts.tabstop or 4)) or char
         local size = vim.fn.strdisplaywidth(display)
-        if wrap ~= false and cells > 0 and cells + size > width then
-          flush()
+        if skipped[position] then
+          display, size = "", 0 -- The space after a word that fills the line is not shown.
+        elseif breaks[position] then
+          continue_line()
         end
         local start = #line
         line, cells = line .. display, cells + size
@@ -156,7 +195,7 @@ function M.render(document, opts)
           contributors[#contributors + 1], seen[item_source_row] = item_source_row, true
         end
         add_segment(item, row, start, #line, item_source_row, source_a, source_b)
-        if item.group then
+        if item.group and display ~= "" then
           local previous = result.highlights[#result.highlights]
           if previous and previous.row == row and previous.end_col == start and previous.group == item.group then
             previous.end_col = #line
@@ -379,7 +418,7 @@ function M.render(document, opts)
             ctx.emit({
               { text = " " },
               { text = text:sub(offset + 1), source_start = offset, source_end = #text, group = "MdReadableCodeBlock" },
-            }, row, true)
+            }, row, "char")
           end
         end
         ctx.emit({}, block.end_row - 1, false)

@@ -115,6 +115,7 @@ function M.open(session)
   vim.wo[win].cursorline = true
   vim.wo[win].wrap = false
   vim.wo[win].winhighlight = "Normal:Normal,CursorLine:Visual"
+  require("md-readable.ui.status").label(win, "Links")
   session._links_panel = { buf = buf, win = win, entries = entries }
   vim.api.nvim_buf_set_extmark(buf, namespace, 0, 0, { end_row = 1, hl_group = "Title", hl_eol = true })
   vim.api.nvim_buf_set_extmark(buf, namespace, 1, 0, { end_row = 2, hl_group = "Comment", hl_eol = true })

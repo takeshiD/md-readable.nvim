@@ -28,6 +28,8 @@ local defaults = {
   MdReadableStrike = { strikethrough = true },
   MdReadableMuted = { link = "Comment" },
   MdReadableTabActive = { link = "TabLineSel" },
+  MdReadableHelpGroup = { link = "Title" },
+  MdReadableHelpKey = { link = "Special" },
   MdReadableCheckbox = { link = "Special" },
   MdReadableOmission = { link = "Comment" },
   MdReadableCallout = { link = "Special" },
