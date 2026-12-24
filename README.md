@@ -30,6 +30,7 @@ It provides a minimap, jumps across file links, index navigation for major SSGs,
     - Table rendering
     - Code blocks
     - Color theme switching
+    - Markdown, MDX, R Markdown / Quarto and plain text files
     - Truncated display of long text in tables / URLs (raw URLs in the text and the `links` list)
     - Link kind markers (external ↗, document →, anchor #, file ⧉, etc.)
 - `Contents`
@@ -89,6 +90,17 @@ Open a Markdown file and run:
 :MdReadable source   " return to the corresponding original position
 :MdReadable close
 ```
+
+The reader reads these files. The extension decides the format; a buffer without a known extension follows its Neovim filetype (`markdown`, `mdx`, `rmd`, `quarto`, `text`), and `:MdReadable` on any other buffer reads it as Markdown.
+
+| Extension                                                  | Format     | Reading view                                                                                 |
+| ---                                                        | ---        | ---                                                                                          |
+| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                                     |
+| `rmd` `qmd`                                                | `markdown` | Markdown; chunk headers such as ```` ```{r setup, echo=FALSE} ```` show their language       |
+| `mdx`                                                      | `mdx`      | Markdown without `import` / `export` statements and `{/* comments */}`; components stay as written |
+| `txt` `text`                                               | `text`     | Plain text: lines are kept as written, nothing is markup, web addresses are links            |
+
+Links to these files open in the reading view; links to other files open as files. Set an extension to another format or to `false` in `filetypes` to change this.
 
 Setup is optional. See [Keymaps](#keymaps) for reading-buffer keys. Every action is also available as a command.
 
@@ -247,6 +259,12 @@ require("md-readable").setup({
   },
 
   -- adapters = { adapter = "mdbook", root_dir = "/path/to/book" },
+
+  -- Files the reader reads, by extension: add, change or remove (false) entries
+  filetypes = {
+    -- txt = "markdown", -- read .txt files as Markdown instead of plain text
+    -- rst = "text",     -- read another extension as plain text
+  },
 })
 ```
 

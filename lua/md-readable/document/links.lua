@@ -112,7 +112,7 @@ function M.html(line, i, row)
       target = href,
       kind = href:match("^#") and "anchor"
         or href:match("^[%a][%w+.-]*:") and "external"
-        or href:match("%.[%w]+$") and not href:lower():match("%.mdx?$") and "asset"
+        or href:match("%.[%w]+$") and not require("md-readable.filetypes").is_document(href) and "asset"
         or "document",
       range = range(row, i - 1, close_end),
       label_start = tag_end,
@@ -211,7 +211,7 @@ function M.parse(line, row, references)
             or unresolved and "unresolved"
             or target:match("^#") and "anchor"
             or target:match("^[%a][%w+.-]*:") and "external"
-            or target:match("%.[%w]+$") and not target:lower():match("%.mdx?$") and "asset"
+            or target:match("%.[%w]+$") and not require("md-readable.filetypes").is_document(target) and "asset"
             or "document"
           result[#result + 1] = {
             text = line:sub(a + 1, close - 1),

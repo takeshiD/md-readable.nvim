@@ -106,7 +106,7 @@ function M.resolve(raw, ctx)
   if not lines then
     return { type = "unresolved", path = path, anchor = anchor, raw = raw, reason = "Local target is unavailable" }
   end
-  if not path:match("%.md$") and not path:match("%.mdx$") then
+  if not require("md-readable.filetypes").is_document(path) then
     return { type = "asset", path = path, anchor = anchor }
   end
   local out = { type = "document", path = path, anchor = anchor }

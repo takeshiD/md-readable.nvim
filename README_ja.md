@@ -30,6 +30,7 @@
     - テーブルレンダリング
     - コードブロック
     - カラーテーマ切り替え
+    - Markdown・MDX・R Markdown / Quarto・プレーンテキストのファイル
     - テーブル内/URLの長文省略表示（本文の生URLと`links`一覧）
     - リンク種別マーカー（外部 ↗、文書 →、アンカー #、ファイル ⧉。など)
 - `Contents`
@@ -89,6 +90,17 @@ Markdownを開いて実行します。
 :MdReadable source   " 対応する原文の位置へ戻る
 :MdReadable close
 ```
+
+次のファイルを読めます。形式は拡張子で決まります。拡張子が対象外のbufferはNeovimのfiletype（`markdown`・`mdx`・`rmd`・`quarto`・`text`）に従い、それ以外のbufferで `:MdReadable` を実行した場合はMarkdownとして読みます。
+
+| 拡張子                                                     | 形式       | 読書表示                                                                              |
+| ---                                                        | ---        | ---                                                                                   |
+| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                              |
+| `rmd` `qmd`                                                | `markdown` | Markdown。```` ```{r setup, echo=FALSE} ```` のようなチャンク見出しから言語名を表示   |
+| `mdx`                                                      | `mdx`      | `import` / `export` 文と `{/* コメント */}` を除いたMarkdown。コンポーネントは原文のまま |
+| `txt` `text`                                               | `text`     | プレーンテキスト。行はそのまま、記法として解釈せず、URLだけリンクにします             |
+
+これらのファイルへのリンクは読書表示で開き、それ以外のファイルへのリンクはファイルとして開きます。`filetypes` で拡張子ごとに別の形式や `false` を指定すると変更できます。
 
 setupは任意です。読書bufferのキーマップは[キーマップ](#キーマップ)を参照してください。各操作はコマンドとしても実行できます。
 
@@ -246,6 +258,12 @@ require("md-readable").setup({
   },
 
   -- adapters = { adapter = "mdbook", root_dir = "/path/to/book" },
+
+  -- 読書表示で読むファイル（拡張子ごと）。追加・変更・除外（false）ができます
+  filetypes = {
+    -- txt = "markdown", -- .txt をプレーンテキストではなくMarkdownとして読む
+    -- rst = "text",     -- ほかの拡張子をプレーンテキストとして読む
+  },
 })
 ```
 

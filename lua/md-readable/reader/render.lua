@@ -15,7 +15,17 @@
 ---@field diagram? fun(code:string, width:integer):string[]? Mermaid as text (termaid); nil lines show the code
 ---@class MdReadableRenderModule
 ---@field renderers table<string, MdReadableBlockRenderer> Custom renderers by block type
-local M = { renderers = {} }
+local M = {
+  renderers = {
+    -- Plain text files: one line per block, nothing is markup.
+    text = function(block, ctx)
+      require("md-readable.renderers.plain").render(block --[[@as MdReadableBlockText]], ctx)
+    end,
+    -- MDX import/export statements and JSX comments stay in the source only.
+    esm = function() end,
+    comment = function() end,
+  },
+}
 ---@param kind string Block type
 ---@param renderer MdReadableBlockRenderer
 function M.register(kind, renderer)

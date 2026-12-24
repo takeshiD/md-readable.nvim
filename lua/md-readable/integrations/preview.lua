@@ -25,11 +25,10 @@ function M.kind(path)
   if type(path) ~= "string" then
     return nil
   end
-  local extension = path:lower():match("%.([%w]+)$")
-  if extension == "md" or extension == "markdown" or extension == "mdx" then
+  if require("md-readable.filetypes").is_document(path) then
     return "markdown"
   end
-  return images[extension] and "image" or nil
+  return images[path:lower():match("%.([%w]+)$")] and "image" or nil
 end
 ---@return table? media Image provider module
 local function provider()
@@ -171,7 +170,10 @@ function M.new(opts)
         return
       end
       local width = math.max(1, vim.api.nvim_win_get_width(win) - 2)
-      local document = require("md-readable.document.parser").parse(lines, { path = path })
+      local document = require("md-readable.document.parser").parse(
+        lines,
+        { path = path, format = require("md-readable.filetypes").of_path(path) }
+      )
       local rendered = require("md-readable.reader.render").render(document, {
         width = width,
         table = configuration.table,

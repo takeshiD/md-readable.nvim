@@ -1,0 +1,18 @@
+---
+title: Monthly report
+format: html
+---
+
+## Sales
+
+The chunk below is executed by Quarto; the reader shows its code.
+
+```{r sales, echo=FALSE}
+sales <- read.csv("sales.csv")
+summary(sales$amount)
+```
+
+```{python}
+import pandas as pd
+print(pd.read_csv("sales.csv").describe())
+```

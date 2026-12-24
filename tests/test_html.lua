@@ -23,7 +23,8 @@ return function(t)
   end)
 
   t.test("html <a href> is a link like Markdown links", function()
-    local source = { 'See <a href="https://x.org/a?b=1&amp;c=2">the <b>site</b></a> and `<a href="no">code</a>` [doc](d.md)' }
+    local source =
+      { 'See <a href="https://x.org/a?b=1&amp;c=2">the <b>site</b></a> and `<a href="no">code</a>` [doc](d.md)' }
     local doc = parse(source)
     t.eq(2, #doc.links, "code span is not a link")
     local link = doc.links[1]

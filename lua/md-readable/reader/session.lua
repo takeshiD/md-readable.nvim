@@ -194,6 +194,7 @@ function Session:refresh()
       bufnr = self.source_buf,
       changedtick = vim.api.nvim_buf_get_changedtick(self.source_buf),
       path = vim.api.nvim_buf_get_name(self.source_buf),
+      format = require("md-readable.filetypes").of_buffer(self.source_buf),
     })
   document.changedtick = vim.api.nvim_buf_get_changedtick(self.source_buf)
   local opts = vim.deepcopy(self.config) --[[@as MdReadableRenderOptions]]
@@ -606,8 +607,7 @@ function M.open(mode)
       local here = vim.api.nvim_get_current_win()
       if here == self.read_win then
         local target, point = args.buf, vim.api.nvim_win_get_cursor(here)
-        local name = vim.api.nvim_buf_get_name(target)
-        if vim.bo[target].filetype == "markdown" or name:match("%.md[x]?$") then
+        if require("md-readable.filetypes").of_buffer(target) then
           vim.schedule(function()
             if self.closed or not valid(self.read_win) or not vim.api.nvim_buf_is_valid(target) then
               return

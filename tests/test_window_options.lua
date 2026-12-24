@@ -20,6 +20,7 @@ return function(t)
       debounce = 0,
       width = 40,
       focus = { enable = false },
+      filetypes = { txt = false }, -- b.txt below is not a document to read
     }, opts or {}))
     vim.cmd("edit " .. dir .. "/a.md")
     vim.wo.number, vim.wo.wrap, vim.wo.statuscolumn = true, true, ""
