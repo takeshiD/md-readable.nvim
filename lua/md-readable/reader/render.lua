@@ -120,6 +120,7 @@ function M.render(document, opts)
   function ctx.emit(pieces, source_row, wrap)
     local first_row, line, cells, row = #result.lines, "", 0, #result.lines
     local contributors, seen = {}, {}
+    local broken = false -- The last thing emitted was a <br>.
     local function flush()
       if #contributors == 0 then
         contributors = { source_row }
@@ -133,6 +134,12 @@ function M.render(document, opts)
       local consumed = 0
       for index = 0, vim.fn.strchars(item.text, true) - 1 do
         local char = vim.fn.strcharpart(item.text, index, 1, true)
+        if item.line_break and wrap ~= false then
+          flush()
+          broken = true
+          break
+        end
+        broken = false
         if char == "\n" or char == "\r" then
           char = " "
         end
@@ -168,7 +175,9 @@ function M.render(document, opts)
         consumed = consumed + #char
       end
     end
-    flush()
+    if not broken then
+      flush()
+    end
     return first_row
   end
   ---@param char string
@@ -190,7 +199,7 @@ function M.render(document, opts)
   local function paragraph_pieces(doc, row)
     local line = doc.lines[row + 1]
     local slashes = line:match("(\\+)$") or ""
-    local hard = line:match("  +$") ~= nil or #slashes % 2 == 1
+    local hard = line:match("  +$") ~= nil or #slashes % 2 == 1 or line:lower():match("<br%s*/?>%s*$") ~= nil
     local last = #slashes % 2 == 1 and #line - 1 or #(line:gsub("%s+$", ""))
     local first = #(line:match("^ ? ? ?") or "")
     local pieces = require("md-readable.renderers.inline").parse(line, row, doc.links, opts, first, last)
@@ -240,6 +249,38 @@ function M.render(document, opts)
       render_blocks(require("md-readable.document.blocks").scan(lines, start_row, end_row), parent_document)
     end
   end
+  local html = require("md-readable.document.html")
+  -- A line starting with one of these may still continue the paragraph above.
+  local prose_tags = { p = true, a = true, span = true, sub = true, sup = true, small = true, abbr = true, q = true }
+  local aligned, aligning = {}, {}
+  -- Moves display rows [first, last] to the center or the right edge. The
+  -- padding is decoration: source positions stay where they were.
+  ---@param align MdReadableHtmlAlign
+  ---@param first integer Display row (0-based)
+  ---@param marks integer[] Counts of segments, highlights, cells and images before the rows were emitted
+  local function align_rows(align, first, marks)
+    local pads = {}
+    for row = first, #result.lines - 1 do
+      local free = width - vim.fn.strdisplaywidth(result.lines[row + 1])
+      if not aligned[row] and free > 0 and result.lines[row + 1] ~= "" then
+        pads[row] = align == "center" and math.floor(free / 2) or free
+        result.lines[row + 1] = string.rep(" ", pads[row]) .. result.lines[row + 1]
+      end
+      aligned[row] = true
+    end
+    for kind, list in ipairs({ result.segments, result.highlights, result.cells }) do
+      for index = marks[kind] + 1, #list do
+        local pad = pads[list[index].row]
+        if pad then
+          list[index].start_col, list[index].end_col = list[index].start_col + pad, list[index].end_col + pad
+        end
+      end
+    end
+    for index = marks[4] + 1, #result.images do
+      result.images[index].align = result.images[index].align or align
+      result.images[index].body_width = width
+    end
+  end
   render_blocks = function(blocks, doc)
     local consumed = {}
     ---@param block? MdReadableBlock
@@ -249,7 +290,7 @@ function M.render(document, opts)
         return false
       end
       local tag = doc.lines[block.start_row + 1]:match("^%s*</?([%a][%w-]*)[%s>/]")
-      if tag and not ({ p = true, a = true })[tag:lower()] then
+      if block.align or tag and not (html.styles[tag:lower()] or prose_tags[tag:lower()]) then
         return false
       end
       for _, link in ipairs(doc.links) do
@@ -261,11 +302,35 @@ function M.render(document, opts)
     end
     for block_index, block in ipairs(blocks) do
       if consumed[block_index] then -- Joined into the preceding ordinary paragraph.
+      elseif block.align and not aligning[block] then
+        local marks = { #result.segments, #result.highlights, #result.cells, #result.images }
+        local first = #result.lines
+        aligning[block] = true
+        render_blocks({ block }, doc)
+        aligning[block] = nil
+        align_rows(block.align, first, marks)
       elseif
         block.type == "paragraph"
         and block.end_row - block.start_row == 1
-        and doc.lines[block.start_row + 1]:match("^%s*</?[pP][^<>]*>%s*$")
-      then -- A lone <p>/</p> line is paragraph markup only, not a blank row.
+        and html.only_markup(doc.lines[block.start_row + 1])
+      then -- A line of tags alone (<p>, </div>, <picture>) is markup, not a blank row.
+      elseif block.type == "html_comment" then -- Not part of the reading text.
+      elseif block.type == "html_block" then
+        local first, first_highlight = #result.lines, #result.highlights
+        ctx.body(block.body_start, block.body_end)
+        if block.level then -- <h1> written over several lines.
+          for row = first, #result.lines - 1 do
+            table.insert(result.highlights, first_highlight + 1 + row - first, {
+              row = row,
+              start_col = 0,
+              end_col = #result.lines[row + 1],
+              group = "MdReadableHeading" .. block.level,
+            })
+          end
+        end
+      elseif block.type == "html_table" and (opts.table or {}).enable ~= false then
+        ---@cast block MdReadableTable
+        require("md-readable.renderers.table").render(block, ctx)
       elseif M.renderers[block.type] then
         M.renderers[block.type](block, ctx)
       elseif block.type == "table" and (opts.table or {}).enable == false then

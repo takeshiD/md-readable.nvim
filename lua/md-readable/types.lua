@@ -39,6 +39,8 @@
 ---@field source_row integer
 ---@field width integer
 ---@field col? integer Display column of the image within its rows (default 0)
+---@field align? MdReadableHtmlAlign Set inside an aligned HTML block
+---@field body_width? integer Columns the alignment refers to
 ---@field height integer Reserved rows; 0 when it cannot be drawn
 ---@field alt string
 ---@field path? string Link target (images)

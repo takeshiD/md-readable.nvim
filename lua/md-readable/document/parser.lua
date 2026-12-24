@@ -39,7 +39,12 @@ function M.parse(lines, opts)
           end
         end
         tables[#tables + 1] = source_table
-      elseif block.type == "callout" or block.type == "details" or block.type == "tabs" then
+      elseif
+        block.type == "callout"
+        or block.type == "details"
+        or block.type == "tabs"
+        or block.type == "html_block"
+      then
         local bodies = block.type == "tabs" and block.tabs or { block }
         for _, body in ipairs(bodies) do
           local transformed = vim.deepcopy(source_lines)

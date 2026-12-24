@@ -17,6 +17,8 @@ local M = { extensions = {} }
 ---@field level integer 1-6
 ---@field text string
 ---@field text_col integer Byte column where the title text starts
+---@field title? string Text without tags (<h1>..<h6> headings)
+---@field align? MdReadableHtmlAlign
 ---@field heading? MdReadableHeading Set by the outline builder
 ---@class MdReadableBlockFootnote : MdReadableBlockBase
 ---@field type 'footnote'
@@ -24,8 +26,9 @@ local M = { extensions = {} }
 ---@field label_end integer Byte column after "[^id]:"
 ---@field text_col integer
 ---@class MdReadableBlockPlain : MdReadableBlockBase
----@field type 'blank'|'reference'|'rule'|'quote'|'list'|'paragraph'
----@alias MdReadableBlock MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockBase
+---@field type 'blank'|'reference'|'rule'|'quote'|'list'|'paragraph'|'html_comment'
+---@field align? MdReadableHtmlAlign One-line aligned HTML paragraph
+---@alias MdReadableBlock MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockHtml|MdReadableBlockBase
 --- Extension parsers see the block's source rows [row, limit); nil means "not mine".
 ---@alias MdReadableBlockParser fun(lines:string[], row:integer, limit:integer):MdReadableBlock?
 ---@param parser MdReadableBlockParser

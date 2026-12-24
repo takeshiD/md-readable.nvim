@@ -1,4 +1,5 @@
 local M = {}
+local html = require("md-readable.document.html")
 ---@alias MdReadableRenderPieceKind 'text'|'node'|'omission'
 --- A run of display text; source columns are absolute bytes in the source line.
 ---@class MdReadableRenderPiece
@@ -11,6 +12,7 @@ local M = {}
 ---@field full_start? integer Entire source element start (links / omitted cells)
 ---@field full_end? integer
 ---@field node_complete? boolean False for a truncated label fragment
+---@field line_break? boolean HTML line break: ends the display line where lines may wrap
 ---@alias MdReadableLinkIconSet table<MdReadableLinkKind, string>
 ---@param text string
 ---@param a integer
@@ -58,6 +60,11 @@ end
 ---@return MdReadableRenderPiece[]
 function M.parse(line, row, links, opts, start_col, end_col)
   opts, start_col, end_col = opts or {}, start_col or 0, end_col or #line
+  -- Indentation in front of a tag is HTML layout, not text.
+  local tag_col = start_col == 0 and line:match("^%s+()<")
+  if tag_col and (html.tag(line, tag_col) or html.comment(line, tag_col)) then
+    start_col = tag_col - 1
+  end
   -- links.enable = false keeps labels as plain text: no link highlight or marker.
   local link_group = (opts.links or {}).enable ~= false and "MdReadableLink" or nil
   local by_start = {}
@@ -93,6 +100,8 @@ function M.parse(line, row, links, opts, start_col, end_col)
     local i = first
     while i <= last do
       local c, link = line:sub(i, i), by_start[i]
+      local tag = c == "<" and html.tag(line, i) or nil
+      local comment = c == "<" and html.comment(line, i) or nil
       if link and link.range["end"].byteColumn <= last then
         if link.kind == "footnote" then
           -- Every displayed character maps to the whole [^id] reference.
@@ -140,9 +149,52 @@ function M.parse(line, row, links, opts, start_col, end_col)
           end
         end
         i = link.range["end"].byteColumn + 1
-      elseif c == "<" and line:match("^</?[pP][%s>/]", i) and line:match("^</?[pP][^<>]*>", i) then
-        -- <p> / </p> is paragraph markup only; its content reads as ordinary text.
-        i = i + #line:match("^</?[pP][^<>]*>", i)
+      elseif comment and comment <= last then
+        i = comment + 1
+      elseif tag and tag.finish <= last then
+        -- Known HTML: the tags are hidden and their content keeps its source
+        -- position, so the cursor and copying behave as for Markdown markup.
+        local name = tag.name
+        local close_start, close_end
+        if not tag.closing and (html.styles[name] or name == "sub" or name == "sup") then
+          close_start, close_end = html.close(line, tag, last)
+        end
+        i = tag.finish + 1
+        if name == "br" then
+          result[#result + 1] =
+            { text = "\n", source_start = tag.first - 1, source_end = tag.finish, line_break = true }
+        elseif name == "img" then
+          local alt = html.attribute(tag.attrs, "alt")
+          add(piece(alt and alt ~= "" and alt or "Image", tag.first - 1, tag.finish, group))
+        elseif tag.closing then -- Hidden.
+        elseif name == "li" then
+          add({ text = "• ", group = "MdReadableQuote" })
+        elseif name == "dd" then
+          add({ text = "  " })
+        elseif close_start and (name == "sub" or name == "sup") then
+          local inner = line:sub(tag.finish + 1, close_start - 1)
+          local script = html.script(inner, name)
+          if script then
+            add(piece(script, tag.finish, close_start - 1, group))
+          elseif inner:match("%s") or #inner > 8 then
+            -- A phrase in <sub>/<sup> is the usual way to write small print.
+            parse(tag.finish + 1, close_start - 1, "MdReadableMuted")
+          else
+            add({ text = name == "sup" and "^" or "_", group = "MdReadableMuted" })
+            parse(tag.finish + 1, close_start - 1, group)
+          end
+          i = close_end + 1
+        elseif close_start then
+          local style = html.styles[name]
+          if name == "kbd" then
+            add({ text = " ", group = style })
+          end
+          parse(tag.finish + 1, close_start - 1, style)
+          if name == "kbd" then
+            add({ text = " ", group = style })
+          end
+          i = close_end + 1
+        end
       elseif c == "&" then
         local entity = line:match("^&([#%w]+);", i)
         local named = {
@@ -157,6 +209,19 @@ function M.parse(line, row, links, opts, start_col, end_col)
           hellip = "…",
           mdash = "—",
           ndash = "–",
+          larr = "←",
+          rarr = "→",
+          uarr = "↑",
+          darr = "↓",
+          times = "×",
+          divide = "÷",
+          plusmn = "±",
+          middot = "·",
+          bull = "•",
+          deg = "°",
+          trade = "™",
+          laquo = "«",
+          raquo = "»",
         }
         local decoded = entity and named[entity]
         local number = entity

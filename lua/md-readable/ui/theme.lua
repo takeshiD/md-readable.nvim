@@ -26,6 +26,9 @@ local defaults = {
   MdReadableItalic = { italic = true },
   MdReadableRule = { link = "Comment" },
   MdReadableStrike = { strikethrough = true },
+  MdReadableUnderline = { underline = true },
+  MdReadableMark = { link = "Search" },
+  MdReadableKbd = { reverse = true },
   MdReadableMuted = { link = "Comment" },
   MdReadableTabActive = { link = "TabLineSel" },
   MdReadableCheckbox = { link = "Special" },
@@ -117,6 +120,10 @@ function M.highlights()
   if not str.fg and not result.MdReadableCode.bg then
     result.MdReadableCode = { link = "String" }
   end
+  -- A key cap: the text color on the inline-code background, in bold.
+  if result.MdReadableCode.bg then
+    result.MdReadableKbd = { fg = normal.fg, bg = result.MdReadableCode.bg, bold = true }
+  end
   local code = require("md-readable.config").options.code
   for group, value in pairs(require("md-readable.ui.code_theme").highlights(code, normal.bg)) do
     result[group] = value
@@ -207,6 +214,7 @@ function M.apply(win, name, opts)
     for _, group in ipairs({ "Quote", "Rule", "Omission", "TableBorder", "Muted", "LinkIcon" }) do
       definitions["MdReadable" .. group] = { fg = palette.muted }
     end
+    definitions.MdReadableKbd = { fg = palette.fg, bg = definitions.MdReadableCode.bg, bold = true }
   end
   -- Code block colors follow this session's options, on any reading theme.
   local base = palette and tonumber(palette.bg:sub(2), 16) or resolve("Normal").bg
