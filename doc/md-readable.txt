@@ -212,11 +212,11 @@ CONFIGURATION                                            *md-readable-setup*
 >
     require('md-readable').setup({
       width = 100,
+      statusline = false,
       keymaps = {},
       use_default_keymaps = true,
       heading_rules = true,
       center = true,
-      statusline = false,
       links = { enable = true, icons = 'unicode' },
       navigation = {
         follow = true, -- contents start closed; gn / gO toggle

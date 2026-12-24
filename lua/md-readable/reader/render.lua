@@ -78,7 +78,7 @@ function M.render(document, opts)
   ---@param source_a? integer nil for decoration (no segment)
   ---@param source_b? integer
   local function add_segment(item, row, a, b, source_row, source_a, source_b)
-    if source_a == nil then
+    if source_a == nil or a == b then
       return
     end
     ---@cast source_b integer
@@ -169,44 +169,42 @@ function M.render(document, opts)
       local consumed = 0
       for index = 0, vim.fn.strchars(item.text, true) - 1 do
         position = position + 1
-        if skipped[position] then
-          consumed = consumed + #vim.fn.strcharpart(item.text, index, 1, true)
-        else
-          local char = vim.fn.strcharpart(item.text, index, 1, true)
-          if char == "\n" or char == "\r" then
-            char = " "
-          end
-          local display = char == "\t" and string.rep(" ", (opts.tabstop or 4) - cells % (opts.tabstop or 4)) or char
-          local size = vim.fn.strdisplaywidth(display)
-          if breaks[position] then
-            continue_line()
-          end
-          local start = #line
-          line, cells = line .. display, cells + size
-          local source_a, source_b
-          if item.source_start then
-            if #item.text == item.source_end - item.source_start then
-              source_a, source_b = item.source_start + consumed, item.source_start + consumed + #char
-            else
-              source_a, source_b = item.source_start, item.source_end
-            end
-          end
-          local item_source_row = item.source_row or source_row
-          if source_a ~= nil and not seen[item_source_row] then
-            contributors[#contributors + 1], seen[item_source_row] = item_source_row, true
-          end
-          add_segment(item, row, start, #line, item_source_row, source_a, source_b)
-          if item.group then
-            local previous = result.highlights[#result.highlights]
-            if previous and previous.row == row and previous.end_col == start and previous.group == item.group then
-              previous.end_col = #line
-            else
-              result.highlights[#result.highlights + 1] =
-                { row = row, start_col = start, end_col = #line, group = item.group }
-            end
-          end
-          consumed = consumed + #char
+        local char = vim.fn.strcharpart(item.text, index, 1, true)
+        if char == "\n" or char == "\r" then
+          char = " "
         end
+        local display = char == "\t" and string.rep(" ", (opts.tabstop or 4) - cells % (opts.tabstop or 4)) or char
+        local size = vim.fn.strdisplaywidth(display)
+        if skipped[position] then
+          display, size = "", 0 -- The space after a word that fills the line is not shown.
+        elseif breaks[position] then
+          continue_line()
+        end
+        local start = #line
+        line, cells = line .. display, cells + size
+        local source_a, source_b
+        if item.source_start then
+          if #item.text == item.source_end - item.source_start then
+            source_a, source_b = item.source_start + consumed, item.source_start + consumed + #char
+          else
+            source_a, source_b = item.source_start, item.source_end
+          end
+        end
+        local item_source_row = item.source_row or source_row
+        if source_a ~= nil and not seen[item_source_row] then
+          contributors[#contributors + 1], seen[item_source_row] = item_source_row, true
+        end
+        add_segment(item, row, start, #line, item_source_row, source_a, source_b)
+        if item.group and display ~= "" then
+          local previous = result.highlights[#result.highlights]
+          if previous and previous.row == row and previous.end_col == start and previous.group == item.group then
+            previous.end_col = #line
+          else
+            result.highlights[#result.highlights + 1] =
+              { row = row, start_col = start, end_col = #line, group = item.group }
+          end
+        end
+        consumed = consumed + #char
       end
     end
     flush()

@@ -4,6 +4,7 @@ local M = {}
 ---@class MdReadableRenderPiece
 ---@field text string
 ---@field group? string Highlight group
+---@field hang? 'indent'|'repeat' Leading decoration: continuation lines are indented by its width, or repeat it
 ---@field kind? MdReadableRenderPieceKind Defaults to 'text'
 ---@field source_start? integer Absent for decoration
 ---@field source_end? integer Exclusive
@@ -11,7 +12,6 @@ local M = {}
 ---@field full_start? integer Entire source element start (links / omitted cells)
 ---@field full_end? integer
 ---@field node_complete? boolean False for a truncated label fragment
----@field hang? 'indent'|'repeat' Leading decoration: continuation lines are indented by its width, or repeat it
 ---@alias MdReadableLinkIconSet table<MdReadableLinkKind, string>
 ---@param text string
 ---@param a integer
