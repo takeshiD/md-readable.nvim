@@ -115,8 +115,7 @@ function M.resolve(raw, ctx)
     if not headings then
       local ok, parser = pcall(require, "md-readable.document.parser")
       if ok then
-        headings =
-          parser.parse(lines, { path = path, format = require("md-readable.filetypes").of_path(path) }).headings
+        headings = parser.parse(lines, { path = path }).headings
       end
     end
     out.row = M.anchor(anchor, headings, ctx.adapter or (ctx.snapshot and ctx.snapshot.adapterId))

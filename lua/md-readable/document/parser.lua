@@ -7,7 +7,7 @@ local M = {}
 ---@field changedtick? integer
 ---@field bufnr? integer
 ---@field path? string
----@field format? MdReadableFormat Defaults to "markdown"
+---@field format? MdReadableFormat Defaults to the format of `path`, else "markdown"
 ---@param parser MdReadableBlockParser
 function M.register(parser)
   require("md-readable.document.blocks").register(parser)
@@ -18,7 +18,7 @@ end
 function M.parse(lines, opts)
   opts = opts or {}
   local original = vim.deepcopy(lines)
-  local format = opts.format or "markdown"
+  local format = opts.format or (opts.path and require("md-readable.filetypes").of_path(opts.path)) or "markdown"
   local blocks = format == "text" and require("md-readable.document.formats").text(original)
     or require("md-readable.document.blocks").scan(original, nil, nil, format)
   local links, tables, excluded, outline_blocks = {}, {}, {}, {}
