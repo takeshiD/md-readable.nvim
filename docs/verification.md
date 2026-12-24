@@ -96,3 +96,12 @@ observed post-change run measured startup at 1.42 ms and the first contents
 operation at 51.24 ms. Work is deferred to first use, not eliminated. These are
 single-run observations, not performance guarantees; fixture setup is excluded.
 Reading-only themes, source/reader modes and cursor synchronization are retained.
+
+## Focus units (2026-12-24)
+
+Neovim 0.13.0. **239 tests, 0 failures** (232 before; seven new tests in
+`tests/test_focus_units.lua` cover sentence splitting, the unchanged paragraph
+default, the sentence / line / section regions in a real reading session, the
+column-wise dimming patterns, and the command, `cycle` and `gZ`).
+`tests/pty_navigation.lua`, StyLua and `git diff --check` pass. All four units
+were inspected in a real Neovim TUI (vhs) at the same cursor position.

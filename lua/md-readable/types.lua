@@ -88,6 +88,7 @@
 ---@field stale? boolean Snapshot kept although the last load failed
 ---@field navigation_loaded? boolean SSG detection has been explicitly requested
 ---@field focus_enabled? boolean
+---@field focus_unit? MdReadableFocusUnit Unit chosen in this session; nil follows focus.unit
 ---@field watching? {buf:integer, path:string, timer:uv.uv_timer_t, handle?:uv.uv_fs_event_t} Source file watcher
 ---@field yank_previous? table<string, table> Register name to getreginfo() before a yank
 ---@field yank_register? string Register named for the pending yank

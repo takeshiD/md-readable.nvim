@@ -31,6 +31,7 @@ M.defaults = {
   ["gn"] = "actions.toggle_nav",
   ["gO"] = "actions.outline",
   ["gl"] = "actions.links",
+  ["gZ"] = "actions.focus_unit",
   ["g/"] = "actions.search",
   ["gz"] = { "actions.toggle_focus", mode = { "n", "x" } },
   ["go"] = "actions.toggle_minimap",

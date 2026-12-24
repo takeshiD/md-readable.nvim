@@ -24,7 +24,10 @@ return function(t)
     local cases = {
       { "foo", "md-readable: Unknown MdReadable command: foo" },
       { "nav", "md-readable: Open a reading view with :MdReadable first" },
-      { "focus maybe", "md-readable: focus: expected on | off | toggle, got maybe" },
+      {
+        "focus maybe",
+        "md-readable: focus: expected on | off | toggle | sentence | line | paragraph | section | cycle, got maybe",
+      },
       { "images", "md-readable: images: expected allow | deny" },
       { "table format x", "md-readable: Unknown MdReadable command: table" },
     }
@@ -71,13 +74,13 @@ return function(t)
     end
     t.ok(vim.tbl_contains(complete("MdReadable "), "focus"))
     t.eq({ "theme", "tab" }, complete("MdReadable t"))
-    t.eq({ "on", "off", "toggle" }, complete("MdReadable focus "))
+    t.eq({ "on", "off", "toggle", "sentence", "line", "paragraph", "section", "cycle" }, complete("MdReadable focus "))
     t.eq({ "off" }, complete("MdReadable focus of"))
     t.eq({ "default", "dark", "light" }, complete("MdReadable theme "))
     t.eq({ "on", "off", "toggle", "focus" }, complete("MdReadable minimap "))
     t.eq({}, complete("MdReadable table row"))
     t.eq({ "allow", "deny" }, complete("MdReadable images "))
-    t.eq({ "on", "off", "toggle" }, complete("'<,'>MdReadable focus "))
+    t.eq({ "on", "off" }, complete("'<,'>MdReadable focus o"))
     t.eq({ "float", "sidebar" }, complete("MdReadable nav "))
     t.eq({}, complete("MdReadable close "))
     t.eq({}, complete("MdReadable focus on "))

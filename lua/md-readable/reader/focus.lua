@@ -19,6 +19,15 @@ local M = {}
 ---@class MdReadableFocusRange
 ---@field start_row integer 0-based display row
 ---@field end_row integer Exclusive
+---@alias MdReadableFocusUnit "sentence"|"line"|"paragraph"|"section"
+-- What stays bright. Lines before `first` and after `last` are dimmed (0: no
+-- limit on that side); a sentence also dims its first line before byte
+-- `start_col` and its last line after byte `end_col` (both 1-based).
+---@class MdReadableFocusRegion
+---@field first integer
+---@field last integer
+---@field start_col? integer
+---@field end_col? integer
 ---@class MdReadableFocusState
 ---@field win integer
 ---@field range? MdReadableFocusRange Fixed range; nil follows the cursor paragraph
@@ -65,6 +74,172 @@ function M.bounds(win, opts)
   end)
 end
 
+-- Units from the smallest to the largest; :MdReadable focus cycle follows this order.
+---@type MdReadableFocusUnit[]
+M.units = { "sentence", "line", "paragraph", "section" }
+
+---@param session MdReadableSession
+---@return MdReadableFocusUnit
+function M.unit(session)
+  return session.focus_unit or ((session.config or {}).focus or {}).unit or "paragraph"
+end
+
+-- Closing quotes and brackets that still belong to the sentence they end.
+local closers = { ['"'] = true, ["'"] = true, [")"] = true, ["]"] = true }
+for _, char in ipairs({ "”", "’", "」", "』", "）", "】", "〕", "》" }) do
+  closers[char] = true
+end
+local full_stops = {}
+for _, char in ipairs({ "。", "！", "？", "．" }) do
+  full_stops[char] = true
+end
+
+-- Sentences of buffer lines [first, last] (1-based, inclusive), in order. A
+-- sentence ends at . ! ? followed by a space and anything but a lower-case
+-- letter ("e.g. this" goes on), or at a full-width stop; closing quotes and
+-- brackets stay with it. Positions are 1-based lines and byte columns.
+---@param lines string[] Buffer lines `first` .. `last`
+---@param first integer
+---@return {[1]:integer, [2]:integer, [3]:integer, [4]:integer}[] sentences {line, col, end_line, end_col}
+function M.sentences(lines, first)
+  -- Flatten to characters; a line end counts as one space.
+  local chars = {}
+  for index, line in ipairs(lines) do
+    local col = 1
+    for char in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+      chars[#chars + 1] = { char, first + index - 1, col, col + #char - 1 }
+      col = col + #char
+    end
+    chars[#chars + 1] = { " ", first + index - 1, col, col, true }
+  end
+  local result, start, i = {}, nil, 1
+  local function close(last)
+    if start then
+      result[#result + 1] = { chars[start][2], chars[start][3], chars[last][2], chars[last][4] }
+    end
+    start = nil
+  end
+  local last_text
+  while i <= #chars do
+    local char = chars[i][1]
+    if not char:match("^%s$") then
+      start, last_text = start or i, i
+      local stop = full_stops[char]
+      if char == "." or char == "!" or char == "?" or stop then
+        local j = i
+        while chars[j + 1] and (closers[chars[j + 1][1]] or chars[j + 1][1]:match("^[.!?]$")) do
+          j = j + 1
+        end
+        local k = j + 1
+        while chars[k] and chars[k][1]:match("^%s$") do
+          k = k + 1
+        end
+        local following = chars[k] and chars[k][1]
+        if stop or not following or (k > j + 1 and not following:match("^%l$")) then
+          last_text = j
+          close(j)
+        end
+        i = j
+      end
+    end
+    i = i + 1
+  end
+  if start and last_text then
+    close(last_text)
+  end
+  return result
+end
+
+-- The region of the session's unit around the cursor.
+---@param session MdReadableSession
+---@param win integer
+---@param opts MdReadableConfigFocus|MdReadableUserConfigFocus
+---@return MdReadableFocusRegion
+function M.region(session, win, opts)
+  local unit = M.unit(session)
+  local buf = vim.api.nvim_win_get_buf(win)
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  local row, total = cursor[1], vim.api.nvim_buf_line_count(buf)
+  local rendered, document, map = session.rendered or {}, session.document, session.map
+  if unit == "section" and document and map and document.headings then
+    local source_row = map:to_source(row - 1, cursor[2])
+    local current
+    for _, heading in ipairs(document.headings) do
+      if heading.range.start.row > source_row then
+        break
+      end
+      current = heading
+    end
+    if not current then
+      -- Text above the first heading reads as a section of its own.
+      local following = document.headings[1]
+      return { first = 0, last = following and map:to_display(following.range.start.row, 0) or 0 }
+    end
+    local finish = current.sectionRange["end"].row
+    return {
+      first = map:to_display(current.range.start.row, 0) + 1,
+      last = finish < #document.lines and map:to_display(finish, 0) or 0,
+    }
+  end
+  if unit == "line" then
+    local span = math.max(0, opts.span or 0)
+    return { first = row - span, last = row + span <= total and row + span or 0 }
+  end
+  local bounds = M.bounds(win, unit == "sentence" and vim.tbl_extend("force", opts, { span = 0 }) or opts)
+  if unit ~= "sentence" then
+    return { first = bounds[1], last = bounds[2] }
+  end
+  -- Rows without prose (code panels, tables, blank rows) focus as a line.
+  local text = vim.api.nvim_buf_get_lines(buf, row - 1, row, false)[1] or ""
+  local structural = text:match("^%s*$") ~= nil
+  for _, block in ipairs(rendered.code_blocks or {}) do
+    structural = structural or (row - 1 >= block.row and row - 1 < block.end_row)
+  end
+  for _, cell in ipairs(rendered.cells or {}) do
+    structural = structural or cell.row == row - 1
+  end
+  if structural then
+    return { first = row, last = row }
+  end
+  -- Within the paragraph, a list item, quote row or heading is its own text:
+  -- a display row that starts another source row of such a block starts anew.
+  local types = {}
+  for _, block in ipairs(document and document.blocks or {}) do
+    for source = block.start_row, block.end_row - 1 do
+      types[source] = block.type
+    end
+  end
+  local row_map = rendered.row_map or {}
+  ---@param line integer 1-based display line
+  ---@return boolean
+  local function starts(line)
+    local source, above = row_map[line], row_map[line - 1]
+    return source ~= nil and source ~= above and types[source] ~= nil and types[source] ~= "paragraph"
+  end
+  local first = math.max(1, bounds[1])
+  local last = bounds[2] > 0 and bounds[2] - 1 or total
+  local top, bottom = row, row
+  while top > first and not starts(top) do
+    top = top - 1
+  end
+  while bottom < last and not starts(bottom + 1) do
+    bottom = bottom + 1
+  end
+  local sentences = M.sentences(vim.api.nvim_buf_get_lines(buf, top - 1, bottom, false), top)
+  local col = cursor[2] + 1
+  local found = sentences[#sentences]
+  for _, sentence in ipairs(sentences) do
+    if sentence[3] > row or (sentence[3] == row and sentence[4] >= col) then
+      found = sentence
+      break
+    end
+  end
+  if not found then
+    return { first = row, last = row }
+  end
+  return { first = found[1], last = found[3], start_col = found[2], end_col = found[4] }
+end
+
 ---@param win integer
 ---@param opts MdReadableConfigFocus|MdReadableUserConfigFocus
 ---@return string color "#rrggbb"
@@ -103,16 +278,46 @@ function M.update(session)
     state.win = session.read_win
   end
   local opts = (session.config or {}).focus or {}
-  local bounds = state.range and { state.range.start_row + 1, state.range.end_row } or M.bounds(state.win, opts)
+  ---@type MdReadableFocusRegion
+  local region = state.range and { first = state.range.start_row + 1, last = state.range.end_row }
+    or M.region(session, state.win, opts)
   clear(state)
   local group = "MdReadableFocusDim" .. state.win
   vim.api.nvim_set_hl(0, group, { fg = color(state.win, opts), ctermfg = opts.cterm_color or 8 })
+  local patterns = { "\\%<" .. region.first .. "l" }
+  if region.last > 0 then
+    patterns[#patterns + 1] = "\\%>" .. region.last .. "l"
+  end
+  if region.start_col and region.start_col > 1 then
+    patterns[#patterns + 1] = "\\%" .. region.first .. "l\\%<" .. region.start_col .. "c"
+  end
+  if region.end_col then
+    patterns[#patterns + 1] = "\\%" .. region.last .. "l\\%>" .. region.end_col .. "c"
+  end
   vim.api.nvim_win_call(state.win, function()
-    state.matches[#state.matches + 1] = vim.fn.matchadd(group, "\\%<" .. bounds[1] .. "l", opts.priority or 10)
-    if bounds[2] > 0 then
-      state.matches[#state.matches + 1] = vim.fn.matchadd(group, "\\%>" .. bounds[2] .. "l", opts.priority or 10)
+    for _, pattern in ipairs(patterns) do
+      state.matches[#state.matches + 1] = vim.fn.matchadd(group, pattern, opts.priority or 10)
     end
   end)
+end
+
+-- Changes the unit of this session; "cycle" moves to the next larger one.
+---@param session MdReadableSession
+---@param unit MdReadableFocusUnit|"cycle"
+---@return MdReadableFocusUnit unit
+function M.set_unit(session, unit)
+  if unit == "cycle" then
+    local current = M.unit(session)
+    for index, name in ipairs(M.units) do
+      if name == current then
+        unit = M.units[index % #M.units + 1]
+      end
+    end
+  end
+  ---@cast unit MdReadableFocusUnit
+  session.focus_unit = unit
+  M.update(session)
+  return unit
 end
 
 ---@param session MdReadableSession

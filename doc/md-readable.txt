@@ -110,14 +110,28 @@ by :MdReadable links. Undefined references stay plain text.
 FOCUS AND APPEARANCE                                      *md-readable-focus*
 
     :MdReadable focus on|off|toggle
+    :MdReadable focus sentence|line|paragraph|section|cycle
     :'<,'>MdReadable focus on     Fix focus to selected display lines
     :MdReadable theme default|dark|light
     :MdReadable expand           Expand content at the source position
     :MdReadable tab [index]       Select/cycle a static content tab
 
-Focus follows Limelight's blank-line paragraph boundaries. A selected range
-is fixed only when used to invoke the command. Coefficient defaults to 0.5,
-paragraph span to 0. Focus and themes affect only reading windows.
+Focus dims everything except the text around the cursor. focus.unit sets
+how much stays bright; a unit name as the command argument (or gZ, which
+cycles) changes it for the current reading view and turns Focus on:
+
+    sentence   The sentence under the cursor, also across wrapped lines. It
+               ends at . ! ? before a space and a capital, digit or symbol
+               ("e.g. this" goes on) or at a full-width stop. A heading,
+               list item, table row or code row counts as one.
+    line       The cursor line; focus.span adds lines above and below.
+    paragraph  Default. Limelight's blank-line paragraph boundaries;
+               focus.span adds paragraphs on each side.
+    section    From the heading above the cursor to the next heading of
+               the same or a higher level, subsections included.
+
+A selected range is fixed only when used to invoke the command. Coefficient
+defaults to 0.5, span to 0. Focus and themes affect only reading windows.
 
 Headings use a separate highlight per level. H1 and H2 are followed by a
 display-only rule (= and - style), disabled with heading_rules = false. The
@@ -364,6 +378,7 @@ navigation, minimap and links panels get them too, below their own keys
     gO         actions.outline          Toggle contents (alias)
     gl         actions.links            Document links
     g/         actions.search           Search source incl. omitted text
+    gZ         actions.focus_unit       Next Focus unit
     gz         actions.toggle_focus     Focus (n, x: focus selected lines)
     go         actions.toggle_minimap   Minimap
     za         actions.expand           Expand or collapse omitted content

@@ -98,7 +98,8 @@ Setup is optional. See [Keymaps](#keymaps) for reading-buffer keys. Every action
 | `prev` / `next` / `heading-prev` / `heading-next` | Chapter/heading navigation                                                                          |
 | `links` / `open`                                  | Floating link list (Enter open, o show in text, q close), or open the link/cell under the cursor    |
 | `search [pattern]`                                | Search the original, including omitted text                                                         |
-| `focus on/off/toggle`                             | Paragraph Focus; started with a Visual range, it fixes the focused lines                            |
+| `focus on/off/toggle`                             | Focus; started with a Visual range, it fixes the focused lines                                      |
+| `focus sentence/line/paragraph/section/cycle`     | Choose what Focus keeps bright (and turn it on); `cycle` moves to the next unit                     |
 | `theme default/dark/light`                        | Change only the reading view's colors                                                               |
 | `minimap on/off/toggle/focus`                     | Minimap; moving in it scrolls the document, Enter returns there                                     |
 | `expand` / `tab [index]`                          | Expand omitted content, select a static tab                                                         |
@@ -133,6 +134,8 @@ require("md-readable").setup({
   focus = {
     -- Start Focus mode when a reading view opens
     enable = true,
+    -- What stays bright: "sentence", "line", "paragraph" or "section"
+    unit = "paragraph",
     coefficient = 0.5,
     span = 0,
   },
@@ -270,6 +273,15 @@ alerts = {
 },
 ```
 
+Focus dims everything except the text around the cursor. `focus.unit` chooses how much stays bright; `gZ` or `:MdReadable focus <unit>` changes it for the current reading view.
+
+| Unit        | Stays bright                                                                                              |
+| ---         | ---                                                                                                       |
+| `sentence`  | The sentence under the cursor, also across wrapped lines; a heading, list item, table row or code row counts as one |
+| `line`      | The cursor line (`focus.span` adds lines above and below)                                                 |
+| `paragraph` | The paragraph: the lines up to the next blank row (`focus.span` adds paragraphs). The default              |
+| `section`   | From the heading above the cursor to the next heading of the same or a higher level, subsections included |
+
 Images take the rows of their own size, fitted into the image box the way snacks.image does: `images.width`/`images.height` fix the box (by default the body width and the reading window height), `min_width`/`max_width`/`min_height`/`max_height` bound it, and the image keeps its aspect ratio without being enlarged. The cell size comes from the terminal. A converted or downloaded image is measured when it is first shown, then the view is redrawn once.
 
 A Mermaid diagram is drawn inside its code block panel, in place of the code, under the same label row and background; when it cannot be drawn the code is shown. It fills the body width and gets the rows that keep its aspect ratio, up to `mermaid.max_rows`. Until a diagram is first generated it uses `images.height` rows (10 when unset), then the view is redrawn once. `mermaid.scale` is passed to mmdc so enlarged diagrams stay sharp.
@@ -318,6 +330,7 @@ No global keymaps are installed; map the keys that open a reading view with `key
 | `gO`        | `actions.outline`                               | Toggle contents (alias) |
 | `gl`        | `actions.links`                                 | Link list                                              |
 | `g/`        | `actions.search`                                | Search the source, including omitted text              |
+| `gZ`        | `actions.focus_unit`                            | Next Focus unit: sentence, line, paragraph, section    |
 | `gz`        | `actions.toggle_focus`                          | Toggle Focus; in Visual mode, focus the selected lines |
 | `go`        | `actions.toggle_minimap`                        | Minimap                                                |
 | `za`        | `actions.expand`                                | Expand or collapse omitted content                     |
