@@ -1,5 +1,5 @@
 local M = {}
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 local next_id = 0
 local images = { png = true, jpg = true, jpeg = true, gif = true, webp = true, svg = true, avif = true, bmp = true }
 ---@alias MdReadablePreviewKind "markdown"|"image"
@@ -31,20 +31,18 @@ function M.kind(path)
   end
   return images[extension] and "image" or nil
 end
----@return table? media Image provider module
+---@return table media Image provider module
 local function provider()
-  local ok, value = pcall(require, "md-readable.providers.image")
-  return ok and value or nil
+  return require("md-readable.providers.image")
 end
 ---@param opts MdReadablePreviewOptions
 ---@return MdReadableConfig
 local function config(opts)
-  local ok, module = pcall(require, "md-readable.config")
+  local module = require("md-readable.config")
   if opts.config then
-    local value = vim.deepcopy(opts.config --[[@as MdReadableConfig]])
-    return ok and module.normalize(value) or value
+    return module.normalize(vim.deepcopy(opts.config --[[@as MdReadableConfig]]))
   end
-  return ok and module.get() or { images = { enable = false }, table = { max_cell_width = 28 } }
+  return module.get()
 end
 ---@param media? table
 ---@param configuration MdReadableConfig
@@ -198,10 +196,7 @@ function M.new(opts)
       vim.bo[buf].modifiable = true
       vim.api.nvim_buf_set_lines(buf, 0, -1, false, rendered.lines)
       vim.api.nvim_buf_clear_namespace(buf, self.ns, 0, -1)
-      local ok_theme, theme = pcall(require, "md-readable.ui.theme")
-      if ok_theme then
-        pcall(theme.setup)
-      end
+      pcall(require("md-readable.ui.theme").setup)
       for _, highlight in ipairs(rendered.highlights) do
         pcall(vim.api.nvim_buf_set_extmark, buf, self.ns, highlight.row, highlight.start_col, {
           end_col = highlight.end_col,

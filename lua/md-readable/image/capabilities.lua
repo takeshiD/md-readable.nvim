@@ -27,9 +27,6 @@ end
 ---@return boolean supported
 ---@return string? reason
 function M.get()
-  if not vim.api.nvim_ui_send then
-    return false, "inline images require Neovim 0.12 or newer"
-  end
   return M.detect(vim.env, #vim.api.nvim_list_uis() > 0)
 end
 

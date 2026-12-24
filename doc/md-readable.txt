@@ -200,9 +200,14 @@ placeholders: the reserved rows carry placeholder characters, so an image
 scrolls with the text and disappears with its tmux window. WezTerm has no
 placeholder support and shows the text fallback. Remote
 images are denied by default. Optional tools: ImageMagick/rsvg-convert/FFmpeg
-for conversion, curl for permitted downloads, installed mmdc for Mermaid.
-Tools are never automatically downloaded. Missing dependencies or errors keep
-alt text/code readable.
+for conversion (PNG needs none; rsvg-convert is preferred for SVG), curl for
+permitted downloads, mmdc or termaid for Mermaid, git for the Git signs.
+Optional plugins: mini.icons or nvim-web-devicons for icons, Telescope and
+Snacks for their pickers. Nothing is required and nothing is downloaded
+automatically: without a tool the reader keeps alt text or code readable.
+:checkhealth md-readable lists every optional tool, what it adds and what is
+shown without it; a missing optional tool is reported as information, not as
+a warning.
 Rows are reserved only for media that can be drawn: a missing local file,
 denied web image, or absent mmdc reserves none, and a failed download,
 conversion or display releases its rows. :MdReadable diagnostics lists the

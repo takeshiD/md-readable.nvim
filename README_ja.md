@@ -44,8 +44,18 @@
 - 画像表示: Kitty graphics protocolに対応した端末が必要
 > [!NOTE]
 > KittyとGhosttyに対応したtmuxの中でも使えます（`allow-passthrough on`）。画像は代わり文字として置くので、スクロールに追従し、tmuxでウィンドウを切り替えれば消えます。WezTermは代わり文字に対応していないため、画像の代わりに文字で表示します。
-- 任意依存: 画像変換にImageMagick等、Mermaidに導入済みの`mmdc`、許可した外部画像の取得に`curl`。
-- Telescope / Snacksは連携を利用する場合だけ必要です。ツールを自動インストールすることはありません。
+これ以外はすべて任意です。ツールを自動インストールすることはなく、無い場合はエラーにせず代わりの表示にします。見つかったものは `:checkhealth md-readable` で確認できます。
+
+| 任意のツール                                     | 使えるようになるもの                           | 無い場合の表示             |
+| ---                                              | ---                                            | ---                        |
+| ImageMagick（`magick` / `convert`）か `ffmpeg`   | JPEG・WebP・GIF・AVIF・BMP画像（PNGは不要）    | 代替テキスト               |
+| `rsvg-convert` か ImageMagick                    | SVG画像                                        | 代替テキスト               |
+| `curl`                                           | `images.remote` で許可した外部画像             | 代替テキスト               |
+| `mmdc`                                           | Mermaidの図（画像）                            | 図のコード                 |
+| `termaid`                                        | Mermaidの図（文字）                            | 図のコード                 |
+| `git`                                            | 本文横のGit sign                               | signなし                   |
+| mini.icons か nvim-web-devicons                  | コードブロックの言語アイコン、Nerd Fontのalertアイコン | アイコンなし、Unicode記号 |
+| Telescope / Snacks                               | それぞれのpicker                               | 内蔵のパネル               |
 
 # 使い方
 

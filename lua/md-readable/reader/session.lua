@@ -20,16 +20,14 @@ local function switch_buffer(win, buf)
   end)
 end
 
--- Calls an optional module function; missing modules or functions are ignored.
+-- Calls a function of one of the session's own modules, loaded on first use.
+-- They are part of the plugin, so a module that fails to load is an error.
 ---@param name string Module name below "md-readable."
 ---@param action string
 ---@param ... any
 ---@return any
 local function service(name, action, ...)
-  local ok, module = pcall(require, "md-readable." .. name)
-  if ok and module[action] then
-    return module[action](...)
-  end
+  return require("md-readable." .. name)[action](...)
 end
 
 -- Sets the cursor clamped to the buffer; row and col are 0-based.
@@ -217,13 +215,13 @@ function Session:refresh()
     vim.wo[self.read_win][0].statuscolumn = statuscolumn
   end
   opts.expanded, opts.tabs = self.expanded, self.tabs
-  local image_ok, image = pcall(require, "md-readable.providers.image")
-  local capable = image_ok and image.capabilities and image.capabilities()
+  local image = require("md-readable.providers.image")
+  local capable = image.capabilities()
   opts.media = {
     enabled = self.config.images.enable and not not capable,
     -- Rows held for media whose size is not known yet (images.height when set).
     image_height = self.config.images.height or 10,
-    reserve = image_ok and image.reserver and image.reserver(self) or nil,
+    reserve = image.reserver(self),
   }
   local mermaid = self.config.mermaid or {}
   if mermaid.enable ~= false and mermaid.renderer == "termaid" then
