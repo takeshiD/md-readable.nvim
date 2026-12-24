@@ -50,7 +50,7 @@ function M.all()
   return M.sessions
 end
 
--- Session whose reader, source, navigation panel, minimap or links panel
+-- Session whose reader, source, navigation panel or links panel
 -- window is current.
 ---@return MdReadableSession?
 function M.current()
@@ -71,10 +71,6 @@ function M.current()
         if panel.win == win then
           return s
         end
-      end
-      local minimap = require("md-readable.minimap").get(s)
-      if minimap and minimap.win == win then
-        return s
       end
       if s._links_panel and s._links_panel.win == win then
         return s
@@ -101,7 +97,6 @@ function Session:jump_source(row, col)
     vim.api.nvim_set_current_win(self.read_win)
   end
   service("reader.focus", "update", self)
-  service("minimap", "update", self)
 end
 ---@param from integer Window the cursor moved in
 function Session:sync(from)
@@ -267,7 +262,6 @@ function Session:refresh()
   local dr, dc = self.map:to_display(row, col)
   cursor(self.read_win, dr, dc)
   service("reader.focus", "update", self)
-  service("minimap", "update", self)
   service("ui.navigation", "update", self)
   service("providers.image", "update", self)
   service("reader.git", "refresh", self)
@@ -573,7 +567,6 @@ function M.open(mode)
       if current_win == self.read_win or current_win == self.source_win then
         self:sync(current_win)
         service("reader.focus", "update", self)
-        service("minimap", "update", self)
         service("ui.navigation", "update", self)
       end
     end,
@@ -694,10 +687,6 @@ function M.open(mode)
   if config.focus.enable then
     self.focus_enabled = service("reader.focus", "set", self, true)
   end
-  -- A reading window too narrow for the minimap starts without one.
-  if config.minimap.enable then
-    service("minimap", "open", self)
-  end
   return self
 end
 ---@param self? MdReadableSession Defaults to the current session
@@ -726,7 +715,6 @@ function M.close(self)
   self:unwatch_file()
   service("reader.git", "close", self)
   service("ui.navigation", "close", self)
-  service("minimap", "close", self)
   if self._links_panel then
     pcall(vim.api.nvim_win_close, self._links_panel.win, true)
     self._links_panel = nil

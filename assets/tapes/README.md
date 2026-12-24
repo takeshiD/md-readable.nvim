@@ -4,9 +4,8 @@ README に載せている動画とスクショは、すべてリポジトリ直�
 
 | 出力                  | コマンド                         | 内容                                                   |
 | ---                   | ---                              | ---                                                    |
-| `assets/readable.gif` | `vhs assets/tapes/readable.tape` | 読書用バッファ、ミニマップ、アウトライン、Focus モード |
+| `assets/readable.gif` | `vhs assets/tapes/readable.tape` | 読書用バッファ、アウトライン、Focus モード             |
 | `assets/focus.png`    | `vhs assets/tapes/focus.tape`    | Focus モード                                           |
-| `assets/minimap.png`  | `vhs assets/tapes/minimap.tape`  | ミニマップ                                             |
 | `assets/media.png`    | `assets/tapes/media.sh`          | 画像と Mermaid (mmdc / termaid)                        |
 | `assets/ssg.gif`      | `vhs assets/tapes/ssg.tape`      | mdBook の目次からのページ移動                          |
 | `assets/jump_link.gif` | `vhs assets/tapes/jump_link.tape` | リンクからの文書・見出しへの移動と Ctrl-O での復帰 |

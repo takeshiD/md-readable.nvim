@@ -31,12 +31,6 @@ local M = {}
 ---@field color? string Explicit dim colour ("#rrggbb")
 ---@field cterm_color? integer
 
----@class MdReadableConfigMinimap : MdReadableUserConfigMinimap
----@field enable boolean Open the minimap when a reading view opens
----@field follow boolean Moving in the minimap scrolls the reading view
----@field width integer
----@field mode MdReadableMinimapMode
-
 ---@class MdReadableConfigImages : MdReadableUserConfigImages
 ---@field enable boolean
 ---@field remote boolean Allow downloading remote images
@@ -126,7 +120,6 @@ local M = {}
 ---@field navigation MdReadableConfigNavigation
 ---@field table MdReadableConfigTable
 ---@field focus MdReadableConfigFocus
----@field minimap MdReadableConfigMinimap
 ---@field images MdReadableConfigImages
 ---@field mermaid MdReadableConfigMermaid
 ---@field code MdReadableConfigCode
@@ -163,12 +156,6 @@ local M = {}
 ---@field priority? integer
 ---@field color? string
 ---@field cterm_color? integer
-
----@class MdReadableUserConfigMinimap
----@field enable? boolean
----@field follow? boolean
----@field width? integer
----@field mode? MdReadableMinimapMode
 
 ---@class MdReadableUserConfigImages
 ---@field enable? boolean
@@ -235,7 +222,7 @@ local M = {}
 ---@field navigation? MdReadableUserConfigNavigation
 ---@field table? MdReadableUserConfigTable
 ---@field focus? MdReadableUserConfigFocus
----@field minimap? MdReadableUserConfigMinimap
+---@field minimap? table Removed with the minimap; ignored
 ---@field images? MdReadableUserConfigImages
 ---@field mermaid? MdReadableUserConfigMermaid
 ---@field code? MdReadableUserConfigCode
@@ -276,7 +263,6 @@ M.defaults = {
   },
   table = { enable = true, max_cell_width = 28 },
   focus = { enable = true, coefficient = 0.5, span = 0, bop = "^\\s*$\\n\\zs", eop = "^\\s*$", priority = 10 },
-  minimap = { enable = true, follow = true, width = 12, mode = "braille" },
   -- Image box as in snacks.image: width/height fix it, min/max bound it; the
   -- image keeps its aspect ratio and is not enlarged past its own size.
   images = { enable = true, remote = false, max_height = 40, max_bytes = 20 * 1024 * 1024 },
@@ -311,13 +297,8 @@ M.options.keymaps = require("md-readable.keymaps").merge(nil, true)
 ---@return T value
 function M.normalize(value, given)
   given = given or value
-  -- Removed minimap annotations are ignored even in older configurations.
-  -- The independent reader sign column remains controlled by top-level git.
-  local minimap = value["minimap"]
-  if type(minimap) == "table" then
-    minimap.git = nil
-    minimap.diagnostic = nil
-  end
+  -- The minimap was removed; its options remain accepted and are ignored.
+  rawset(value, "minimap", nil)
   for _, name in ipairs({ "images", "mermaid" }) do
     local section, written = value[name], given[name]
     if type(section) == "table" then
@@ -364,7 +345,6 @@ function M.setup(opts)
     "links",
     "table",
     "focus",
-    "minimap",
     "images",
     "mermaid",
     "watch",

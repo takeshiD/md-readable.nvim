@@ -47,8 +47,6 @@ M.toggle_focus = {
   end,
   desc = "Toggle Focus (Visual: focus the selected lines)",
 }
-M.toggle_minimap = { callback = command("minimap", "toggle"), desc = "Toggle minimap" }
-M.focus_minimap = { callback = command("minimap", "focus"), desc = "Focus minimap" }
 M.expand = { callback = command("expand"), desc = "Expand or collapse omitted content" }
 M.next_tab = { callback = command("tab"), desc = "Select the next static tab" }
 M.refresh = { callback = command("refresh"), desc = "Reload navigation and redraw" }

@@ -143,8 +143,7 @@ setup({ highlights = { Group = {...} } }) overrides them per reading window.
     MdReadableTableBorder, MdReadableTableHeader, MdReadableCallout,
     MdReadableAlert{Kind} (see alerts.kinds),
     MdReadableCheckbox, MdReadableTabActive, MdReadableBold,
-    MdReadableItalic, MdReadableStrike, MdReadableMinimapCurrent,
-    MdReadableMinimapCode
+    MdReadableItalic, MdReadableStrike
     MdReadableCodeBlock, MdReadableCodeBlockLabel, MdReadableCodeBlock{Role}
                             Code block panel; set through the code option.
 
@@ -173,21 +172,12 @@ There are no table formatting or row/column editing commands.
 
 MINIMAP                                                  *md-readable-minimap*
 
-    :MdReadable minimap on|off|toggle|focus
-
-Opens with the reading view unless minimap.enable is false. Moving the cursor
-in the minimap scrolls the reading view (and the source window) along while
-the minimap keeps focus; Enter jumps there and returns to the reading view;
-q/Esc closes it. Heading rows use the MdReadableHeading{1-6} colors and code
-block rows use MdReadableMinimapCode. Braille and ASCII modes are available.
-minimap.width is the window width in cells, all of it used by the picture.
-There are no Git/LSP annotation columns or annotation highlights. Former
-minimap.git and minimap.diagnostic options are ignored. The minimap starts
-no Git processes or index watchers and subscribes to no diagnostic events.
-The independent reading-view Git signs use git.enable (disable it to stop
-that provider's Git processes/index watcher). Native Neovim diagnostics,
-:MdReadable diagnostics for navigation/media errors, and reading-only theme
-switching remain available.
+The minimap was removed. The minimap option and keys mapped to
+actions.toggle_minimap or actions.focus_minimap are ignored, so older
+configurations keep loading, and :MdReadable minimap reports the removal.
+Use the contents panel (gO) to move around a document. The reading-view Git
+signs (git.enable), native Neovim diagnostics, :MdReadable diagnostics and
+reading-only theme switching are unchanged.
 
 IMAGES AND MERMAID                                       *md-readable-images*
 
@@ -232,8 +222,6 @@ CONFIGURATION                                            *md-readable-setup*
       -- Display only; edit tables in the source with gs.
       table = { enable = true, max_cell_width = 28 },
       focus = { enable = true, coefficient = 0.5, span = 0, priority = 10 },
-      -- Document picture/current position only, without Git/LSP annotations.
-      minimap = { enable = true, follow = true, width = 12, mode = 'braille' },
       images = { enable = true, remote = false, width = nil, height = nil,
                  min_width = nil, max_width = nil,
                  min_height = nil, max_height = 40 },
@@ -264,7 +252,6 @@ Each feature section has an enable switch:
                   or kind markers; the link list and following still work.
   table.enable    false shows tables as their Markdown source.
   focus.enable    Start Focus mode when a reading view opens.
-  minimap.enable  Open the minimap when a reading view opens.
   watch.enable    Watch the source file and reload it when it changes
                   outside Neovim, so the reading view follows edits from
                   other editors, git or generators. Edits made in Neovim
@@ -281,8 +268,6 @@ Each feature section has an enable switch:
                   text: the sign, 1 or 2 cells. color: "#rrggbb" for the
                   sign color, or a highlight group name to follow; unset
                   keeps the default group.
-  minimap.follow  Moving the cursor in the minimap scrolls the reading view
-                  while the minimap keeps focus; false: only Enter jumps.
   navigation.follow
                   Moving over a heading in the contents panel scrolls the reading view to it; pages still
                   open with Enter. false: only Enter jumps.
@@ -351,7 +336,7 @@ Neovim-exit reading-position persistence is intentionally not implemented.
 KEYMAPS                                                  *md-readable-keymaps*
 
 Reading buffers get buffer-local keymaps from the keymaps option. The
-navigation, minimap and links panels get them too, below their own keys
+navigation and links panels get them too, below their own keys
 (<CR>, q, <Esc>, h/l, ...), which win on the same key. Defaults:
 
     q          actions.close            Close the reading view
@@ -365,10 +350,9 @@ navigation, minimap and links panels get them too, below their own keys
     gl         actions.links            Document links
     g/         actions.search           Search source incl. omitted text
     gz         actions.toggle_focus     Focus (n, x: focus selected lines)
-    go         actions.toggle_minimap   Minimap
     za         actions.expand           Expand or collapse omitted content
 
-Also available: actions.select, actions.focus_minimap, actions.next_tab,
+Also available: actions.select, actions.next_tab,
 actions.refresh, actions.diagnostics, actions.toggle_nav_float,
 actions.toggle_nav_sidebar. Actions are also callable from a function
 keymap: require('md-readable.actions').toggle_nav({ float = true }).

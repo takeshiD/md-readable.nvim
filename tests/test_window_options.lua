@@ -1,7 +1,6 @@
 return function(t)
   local api = require("md-readable")
   local sessions = require("md-readable.reader.session")
-  local minimap = require("md-readable.minimap")
   local dir = t.tempdir()
   t.write(dir .. "/a.md", { "# Title", "", "Some text to read." })
   t.write(dir .. "/b.txt", { "plain" })
@@ -42,7 +41,7 @@ return function(t)
   end
 
   t.test("leaving the reading buffer by :edit restores the window options", function()
-    local s = open({ minimap = { enable = false } })
+    local s = open()
     vim.cmd("edit " .. dir .. "/b.txt")
     settle()
     t.ok(s.closed, "session ends")
@@ -52,25 +51,15 @@ return function(t)
 
   t.test(":bdelete of the reading buffer returns to the source without E855", function()
     for _, command in ipairs({ "bdelete", "bwipeout" }) do
-      for _, with_minimap in ipairs({ false, true }) do
-        local label = command .. (with_minimap and " with minimap" or "")
-        local s = open({ minimap = { enable = with_minimap } })
-        local ok, err = pcall(vim.cmd, command)
-        t.ok(ok, label .. ": " .. tostring(err))
-        settle()
-        t.ok(s.closed, label .. ": session ends")
-        t.eq(dir .. "/a.md", vim.api.nvim_buf_get_name(0), label .. ": source shown")
-        t.eq(1, #vim.api.nvim_tabpage_list_wins(0), label .. ": no stray window")
-        plain(label)
-      end
+      local s = open()
+      local ok, err = pcall(vim.cmd, command)
+      t.ok(ok, command .. ": " .. tostring(err))
+      settle()
+      t.ok(s.closed, command .. ": session ends")
+      t.eq(dir .. "/a.md", vim.api.nvim_buf_get_name(0), command .. ": source shown")
+      t.eq(1, #vim.api.nvim_tabpage_list_wins(0), command .. ": no stray window")
+      plain(command)
     end
-    cleanup()
-  end)
-
-  t.test("the minimap does not inherit the reader's centering margin", function()
-    local s = open()
-    local state = assert(minimap.get(s))
-    t.eq("", vim.wo[state.win].statuscolumn)
     cleanup()
   end)
 end

@@ -25,7 +25,6 @@ return function(t)
     vim.o.columns, vim.o.lines = 160, 40
     api.setup(vim.tbl_deep_extend("force", {
       images = { enable = false },
-      minimap = { enable = false },
       focus = { enable = false },
       git = { enable = false },
       watch = { enable = false },

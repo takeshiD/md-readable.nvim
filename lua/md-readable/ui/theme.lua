@@ -33,8 +33,6 @@ local defaults = {
   MdReadableCallout = { link = "Special" },
   MdReadableLinkIcon = { link = "Comment" },
   MdReadableFootnote = { link = "Special" },
-  MdReadableMinimapCurrent = { link = "CursorLine" },
-  MdReadableMinimapCode = { link = "MdReadableCode" },
   MdReadableGitAdd = { link = "Added" },
   MdReadableGitChange = { link = "Changed" },
   MdReadableGitDelete = { link = "Removed" },

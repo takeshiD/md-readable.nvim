@@ -2,7 +2,6 @@ return function(t)
   local api = require("md-readable")
   local config = require("md-readable.config")
   local sessions = require("md-readable.reader.session")
-  local minimap = require("md-readable.minimap")
   local parse = require("md-readable.document.parser").parse
   local render = require("md-readable.reader.render").render
   local function cleanup()
@@ -33,7 +32,7 @@ return function(t)
 
   t.test("feature switches default to on and accept the former enabled key", function()
     local value = config.setup({})
-    for _, name in ipairs({ "links", "table", "focus", "minimap", "images", "mermaid" }) do
+    for _, name in ipairs({ "links", "table", "focus", "images", "mermaid" }) do
       t.eq(true, value[name].enable, name)
     end
     value = config.setup({ images = { enabled = false }, mermaid = { enabled = false } })
@@ -73,33 +72,33 @@ return function(t)
     t.eq(0, #value.cells)
   end)
 
-  t.test("focus and minimap start with the reading view unless disabled", function()
+  t.test("focus starts with the reading view unless disabled", function()
     local s = open({ "# Title", "", "text" }, "current")
     t.eq(true, s.focus_enabled)
-    t.ok(minimap.get(s), "minimap opened")
-    s = open({ "# Title", "", "text" }, "current", { focus = { enable = false }, minimap = { enable = false } })
+    s = open({ "# Title", "", "text" }, "current", { focus = { enable = false } })
     t.ok(not s.focus_enabled)
-    t.eq(nil, minimap.get(s))
     cleanup()
   end)
 
-  t.test("reading body is refitted after the minimap takes columns", function()
-    local columns, lines = vim.o.columns, vim.o.lines
-    vim.o.columns, vim.o.lines = 60, 40
-    for _, mode in ipairs({ "float", "vert", "current" }) do
-      local s = open({ "# Title", "", string.rep("word ", 60) }, mode, { width = 50 })
-      t.ok(minimap.get(s), mode .. " minimap opened")
-      vim.wait(100, function()
-        return false
-      end)
-      local body = 0
-      for _, line in ipairs(vim.api.nvim_buf_get_lines(s.read_buf, 0, -1, false)) do
-        body = math.max(body, vim.fn.strdisplaywidth(line))
-      end
-      local info = vim.fn.getwininfo(s.read_win)[1]
-      t.ok(body <= vim.api.nvim_win_get_width(s.read_win) - info.textoff, mode .. " body width " .. body)
-    end
+  t.test("the removed minimap leaves no window, option, key or command behind", function()
+    -- Older configurations keep working: the section and its keys are ignored.
+    local value = config.setup({
+      minimap = { enable = true, width = 16, mode = "ascii", git = { enable = true } },
+      keymaps = { ["go"] = "actions.toggle_minimap", ["gM"] = { "actions.focus_minimap", desc = "Minimap" } },
+    })
+    t.eq(nil, value.minimap)
+    t.eq(nil, value.keymaps["go"])
+    t.eq(nil, value.keymaps["gM"])
+    t.eq(nil, require("md-readable.keymaps").defaults["go"])
+    local s = open({ "# Title", "", "text" }, "current", { minimap = { enable = true } })
+    t.eq(1, #vim.api.nvim_tabpage_list_wins(0), "only the reading window")
+    t.eq("", vim.fn.maparg("go", "n", false, true).rhs or "")
+    local ok, err = pcall(require("md-readable").action, "minimap", { "on" })
+    t.ok(not ok and tostring(err):find("minimap was removed", 1, true), tostring(err))
+    t.eq(0, #vim.tbl_filter(function(name)
+      return name:find("minimap", 1, true) ~= nil
+    end, require("md-readable").complete("", "MdReadable ", 11)))
+    t.ok(not s.closed)
     cleanup()
-    vim.o.columns, vim.o.lines = columns, lines
   end)
 end

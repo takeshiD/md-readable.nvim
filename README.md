@@ -7,9 +7,9 @@
 | ![Jump Link](assets/jump_link.gif) | ![SSG](assets/ssg.gif) |
 
 
-| Focus Mode                      | Minimap Navigation             |
-| -----------                     | -------                        |
-| ![Focus Mode](assets/focus.gif) | ![Minimap](assets/minimap.gif) |
+| Focus Mode                      |
+| -----------                     |
+| ![Focus Mode](assets/focus.gif) |
 
 
 | Mermaid(mmdc)                  | Termaid                              |
@@ -17,11 +17,10 @@
 | ![MMDC](assets/media-mmdc.png) | ![Termaid](assets/media-termaid.png) |
 
 `md-readable` is built around navigation features for reading and understanding Markdown.
-It provides a minimap, jumps across file links, index navigation for major SSGs, and more.
+It provides a heading tree, jumps across file links, index navigation for major SSGs, and more.
 
 - `Navigation`
     - Heading tree
-    - Minimap
     - Focus Mode
     - Navigation for major SSGs
         - Supported SSGs: mdBook, Docusaurus, MkDocs, Zensical, Astro/Starlight, HonKit, GitBook
@@ -65,7 +64,7 @@ Load this repository with your plugin manager. For example, with lazy.nvim on th
     keymaps = {
       ["]]"] = { mode = "n", "actions.heading_next", desc = "Next Heading" },
       ["[["] = { mode = "n", "actions.heading_prev", desc = "Previous Heading" },
-      ["go"] = { mode = "n", "actions.toggle_minimap", desc = "Toggle Minimap" },
+      ["gl"] = { mode = "n", "actions.links", desc = "Link List" },
       ["g?"] = { mode = "n", "actions.show_help", desc = "Show Help" },
       ["za"] = false, -- disable a default key
     },
@@ -73,7 +72,6 @@ Load this repository with your plugin manager. For example, with lazy.nvim on th
     links = { enable = true }, -- false: no link highlights or kind markers
     table = { enable = true }, -- false: show tables as their Markdown source
     focus = { enable = true }, -- start Focus mode when a reading view opens
-    minimap = { enable = true }, -- open the minimap when a reading view opens
     images = { enable = true },
     mermaid = { enable = true },
   },
@@ -100,7 +98,6 @@ Setup is optional. See [Keymaps](#keymaps) for reading-buffer keys. Every action
 | `search [pattern]`                                | Search the original, including omitted text                                                         |
 | `focus on/off/toggle`                             | Paragraph Focus; started with a Visual range, it fixes the focused lines                            |
 | `theme default/dark/light`                        | Change only the reading view's colors                                                               |
-| `minimap on/off/toggle/focus`                     | Minimap; moving in it scrolls the document, Enter returns there                                     |
 | `expand` / `tab [index]`                          | Expand omitted content, select a static tab                                                         |
 | `images allow/deny`                               | Permit/deny web image retrieval for this reading session                                            |
 | `refresh` / `diagnostics`                         | Reload structure, inspect navigation/image errors                                                   |
@@ -135,15 +132,6 @@ require("md-readable").setup({
     enable = true,
     coefficient = 0.5,
     span = 0,
-  },
-  minimap = {
-    -- Picture only: no Git/LSP annotations or annotation columns
-    -- Open the minimap when a reading view opens
-    enable = true,
-    -- Moving in the minimap scrolls the document
-    follow = true,
-    width = 14,
-    mode = "braille",
   },
   navigation = {
     -- Contents start closed; gn / gO toggle the panel
@@ -250,9 +238,7 @@ require("md-readable").setup({
 })
 ```
 
-The minimap shows the document and current position, with heading/code colors; it does not show Git differences or LSP diagnostics. Former `minimap.git` and `minimap.diagnostic` options are ignored. It starts no Git processes or index watchers. The independent reading-view signs use top-level `git.enable` (set it to `false` to avoid their Git processes/index watcher). Native Neovim diagnostics, `:MdReadable diagnostics` for navigation/media errors, and reading-only themes remain available.
-
-Each feature section has an `enable` switch. `links.enable = false` shows link labels as plain text without highlights or kind markers (the link list and following still work); `table.enable = false` shows tables as their Markdown source; `focus.enable` and `minimap.enable` start Focus mode and the minimap whenever a reading view opens (toggle them afterwards with `gz` / `go`); `images.enable` and `mermaid.enable` turn media rendering off. The former `images.enabled` / `mermaid.enabled` keys are still accepted.
+Each feature section has an `enable` switch. `links.enable = false` shows link labels as plain text without highlights or kind markers (the link list and following still work); `table.enable = false` shows tables as their Markdown source; `focus.enable` starts Focus mode whenever a reading view opens (toggle it afterwards with `gz`); `images.enable` and `mermaid.enable` turn media rendering off. The former `images.enabled` / `mermaid.enabled` keys are still accepted.
 
 If Mermaid diagrams stay blank and `:MdReadable diagnostics` reports "Failed to launch the browser process" with a SUID sandbox message, mmdc's Chromium cannot use its sandbox (common with Nix-installed Chromium). `mermaid.mmdc_opts.no_sandbox = true` starts it with `--no-sandbox`; only use it for documents you trust.
 
@@ -296,15 +282,17 @@ Contents start closed. `:MdReadable nav` / `gn` and `:MdReadable outline` / `gO`
 
 The panel uses a left sidebar when available width is at least `navigation.width + navigation.min_body_width + 1` (77 columns by default), otherwise a temporary float. Resizing changes placement; selecting a page or heading in the float closes it and returns to the body. Floating reading views always use floating contents. Opening requires at least 24 columns and 8 rows.
 
+The minimap was removed. The `minimap` option and keys mapped to `actions.toggle_minimap` / `actions.focus_minimap` are ignored, so older configurations keep loading; `:MdReadable minimap` reports the removal. Use the contents panel (`gO`) to move around a document.
+
 Migration: remove `layout = "integrated" | "separate" | "ondemand"`, `navigation.auto_open`, `navigation.enable`, and `navigation.style`. They remain accepted but are ignored. Legacy `nav/outline float|sidebar`, `toggle_nav({ float = ... })`, and `toggle_nav_float/sidebar` also toggle this automatically placed panel. Source/reader `current / vert / float` modes and reading-only themes are unchanged.
 
-At narrow widths, navigation uses a floating chooser to preserve the reading area. Nerd Font glyphs are not required; an ASCII minimap mode is available.
+At narrow widths, navigation uses a floating chooser to preserve the reading area. Nerd Font glyphs are not required.
 
 Dynamic SSG configuration is not executed. Supply a custom Lua/JSON navigation provider when needed; see `:help md-readable-providers` and the [SSG compatibility table](tests/fixtures/navigation/SUPPORTED.md).
 
 # Keymaps
 
-No global keymaps are installed; map the keys that open a reading view with `keys`, as in the lazy.nvim example above. Reading buffers get these keymaps by default. Press `g?` to list the active keymaps. The same keymaps also work in the navigation, minimap and links panels; there the panel keys (`<CR>`, `q`, `<Esc>`, `h`/`l`, ...) take precedence on the same key.
+No global keymaps are installed; map the keys that open a reading view with `keys`, as in the lazy.nvim example above. Reading buffers get these keymaps by default. Press `g?` to list the active keymaps. The same keymaps also work in the navigation and links panels; there the panel keys (`<CR>`, `q`, `<Esc>`, `h`/`l`, ...) take precedence on the same key.
 
 | Key         | Action                                          | Description                                            |
 | ---         | ---                                             | ---                                                    |
@@ -319,13 +307,11 @@ No global keymaps are installed; map the keys that open a reading view with `key
 | `gl`        | `actions.links`                                 | Link list                                              |
 | `g/`        | `actions.search`                                | Search the source, including omitted text              |
 | `gz`        | `actions.toggle_focus`                          | Toggle Focus; in Visual mode, focus the selected lines |
-| `go`        | `actions.toggle_minimap`                        | Minimap                                                |
 | `za`        | `actions.expand`                                | Expand or collapse omitted content                     |
 
 You can also map
 
 - `actions.select`
-- `actions.focus_minimap`
 - `actions.next_tab`
 - `actions.refresh`
 - `actions.diagnostics`
