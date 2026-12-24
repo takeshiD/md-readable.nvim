@@ -116,6 +116,13 @@ require("md-readable").setup({
   width = 100,
   -- 広いwindowでは本文を中央に寄せる
   center = true,
+  -- 見出しの装飾（h1 .. h6 ごと）。後述の「見出し」を参照
+  headings = {
+    h1 = { prefix = "", rule = "═", rule_width = "body", align = "left" },
+    h2 = { prefix = "", rule = "─", rule_width = "body", align = "left" },
+    h3 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+    -- h4, h5, h6 は h3 と同じ
+  },
   -- 読書bufferのキーマップ。後述の「キーマップ」を参照
   keymaps = {},
   use_default_keymaps = true,
@@ -272,6 +279,29 @@ alerts = {
 画像は元の大きさの行数を確保し、snacks.imageと同じ方法で画像の枠に収めます。`images.width`・`images.height`で枠を固定し（既定は本文幅と読書窓の高さ）、`min_width`・`max_width`・`min_height`・`max_height`で範囲を決めます。画像は縦横比を保ち、元の大きさより拡大しません。1文字分の大きさ（ピクセル）は端末から取得します。変換や取得が必要な画像は初めて表示した時に大きさを測り、一度描き直します。
 
 Mermaidの図はコードブロックの枠の中に、コードの代わりに表示します（見出しの行と背景色はそのまま）。図を描けない場合はコードを表示します。図は本文幅いっぱいに表示し、縦横比を保つのに必要な行数を確保します（上限は`mermaid.max_rows`）。図を初めて生成するまでは`images.height`の行数（未指定なら10）で表示し、生成後に一度描き直します。`mermaid.scale`はmmdcの出力倍率で、拡大してもぼやけないようにします。
+
+## 見出し
+
+`h1` .. `h6` の各レベルに装飾を指定できます。変えたい項目だけ書けば残りは既定値のままです。
+
+| 項目         | 値                                     | 内容                                                                              |
+| ---          | ---                                    | ---                                                                               |
+| `prefix`     | 文字列（既定 `""`）                    | 見出しの前に置く印。例: `"# "`、`"▌ "`、`"§ "`                                    |
+| `rule`       | 文字列か `false`                       | 見出しの下の行に繰り返す文字（`"═"`、`"─"`、`"·-"`）。`false` で罫線なし          |
+| `rule_width` | `"body"`（既定）か `"text"`            | 罫線の幅を本文幅にするか、見出しの文字幅にするか                                  |
+| `align`      | `"left"`（既定）か `"center"`          | 見出し（と `"text"` 幅の罫線）の位置                                              |
+| `hl`         | グループ名か属性のtable                | `"DiagnosticWarn"` ならそのグループに従う。`{ fg = "#ffcc66", italic = true }` はテーマが決めたそのレベルの色に上書き合成 |
+
+```lua
+headings = {
+  h1 = { align = "center", rule = "━", rule_width = "text", hl = { fg = "#ffcc66" } },
+  h2 = { prefix = "▌ ", rule = false, hl = { fg = "#73d0ff" } },
+  h3 = { prefix = "› ", hl = { italic = true } },
+  h4 = { rule = "·", rule_width = "text" },
+},
+```
+
+印と罫線は表示だけの装飾です。見出しをコピーすると原文のMarkdownが入り、原文検索にも影響しません。`hl` はどの読書テーマでも効き、`highlights` 設定があればそちらが優先されます。以前の `heading_rules = false` も引き続き使え、自分で指定していないレベルの罫線をすべて消します。
 
 コードブロックは本文幅いっぱいの枠で表示し、背景はページの背景色を少し灰色に寄せた色になります。`code.theme`はShikiの配色を元にしたプリセットをコードブロックだけに適用します（背景色を含む）。`code.colors`はその上から、またはプリセットなしならカラースキームの色の上から、個別の色を上書きします。
 

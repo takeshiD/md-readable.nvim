@@ -116,6 +116,13 @@ require("md-readable").setup({
   width = 100,
   -- Center the body in wider windows
   center = true,
+  -- Heading decoration per level (h1 .. h6); see Headings below
+  headings = {
+    h1 = { prefix = "", rule = "═", rule_width = "body", align = "left" },
+    h2 = { prefix = "", rule = "─", rule_width = "body", align = "left" },
+    h3 = { prefix = "", rule = false, rule_width = "body", align = "left" },
+    -- h4, h5, h6: as h3
+  },
   -- Reading-buffer keymaps; see Keymaps below
   keymaps = {},
   use_default_keymaps = true,
@@ -273,6 +280,29 @@ alerts = {
 Images take the rows of their own size, fitted into the image box the way snacks.image does: `images.width`/`images.height` fix the box (by default the body width and the reading window height), `min_width`/`max_width`/`min_height`/`max_height` bound it, and the image keeps its aspect ratio without being enlarged. The cell size comes from the terminal. A converted or downloaded image is measured when it is first shown, then the view is redrawn once.
 
 A Mermaid diagram is drawn inside its code block panel, in place of the code, under the same label row and background; when it cannot be drawn the code is shown. It fills the body width and gets the rows that keep its aspect ratio, up to `mermaid.max_rows`. Until a diagram is first generated it uses `images.height` rows (10 when unset), then the view is redrawn once. `mermaid.scale` is passed to mmdc so enlarged diagrams stay sharp.
+
+## Headings
+
+Each level `h1` .. `h6` has its own decoration; set only what you want to change.
+
+| Option       | Value                                  | Meaning                                                                                  |
+| ---          | ---                                    | ---                                                                                      |
+| `prefix`     | string (default `""`)                  | Marker before the heading text, e.g. `"# "`, `"▌ "`, `"§ "`                              |
+| `rule`       | string or `false`                      | Characters repeated on the row below the heading (`"═"`, `"─"`, `"·-"`); `false`: no rule |
+| `rule_width` | `"body"` (default) or `"text"`         | Rule as wide as the body, or as wide as the heading text                                 |
+| `align`      | `"left"` (default) or `"center"`       | Position of the heading (and of a `"text"` wide rule)                                    |
+| `hl`         | group name or table of attributes      | `"DiagnosticWarn"` follows that group; `{ fg = "#ffcc66", italic = true }` is merged over the theme's color of the level |
+
+```lua
+headings = {
+  h1 = { align = "center", rule = "━", rule_width = "text", hl = { fg = "#ffcc66" } },
+  h2 = { prefix = "▌ ", rule = false, hl = { fg = "#73d0ff" } },
+  h3 = { prefix = "› ", hl = { italic = true } },
+  h4 = { rule = "·", rule_width = "text" },
+},
+```
+
+Markers and rules are decoration: copying a heading copies its Markdown source, and searching the source is unaffected. `hl` applies on every reading theme; the `highlights` option still overrides it. The former `heading_rules = false` keeps working and turns off every rule you did not set yourself.
 
 Code blocks are drawn as a full-width panel whose background is the page background shifted slightly toward gray. `code.theme` applies a Shiki-derived palette to code blocks only (background included); `code.colors` overrides single colors on top of it, or on top of the colorscheme when no theme is set.
 
