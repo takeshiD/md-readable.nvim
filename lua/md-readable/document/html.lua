@@ -218,6 +218,10 @@ function M.only_markup(line)
   return seen
 end
 
+-- A one-line aligned paragraph is a paragraph block that carries `align`;
+-- a comment is a block of type "html_comment".
+---@class MdReadableBlockPlain
+---@field align? MdReadableHtmlAlign
 ---@class MdReadableBlockHtml : MdReadableBlockBase
 ---@field type 'html_block'
 ---@field tag string

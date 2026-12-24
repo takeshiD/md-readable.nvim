@@ -26,9 +26,8 @@ local M = { extensions = {} }
 ---@field label_end integer Byte column after "[^id]:"
 ---@field text_col integer
 ---@class MdReadableBlockPlain : MdReadableBlockBase
----@field type 'blank'|'reference'|'rule'|'quote'|'list'|'paragraph'|'html_comment'
----@field align? MdReadableHtmlAlign One-line aligned HTML paragraph
----@alias MdReadableBlock MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockHtml|MdReadableBlockBase
+---@field type 'blank'|'reference'|'rule'|'quote'|'list'|'paragraph'
+---@alias MdReadableBlock MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockBase
 --- Extension parsers see the block's source rows [row, limit); nil means "not mine".
 ---@alias MdReadableBlockParser fun(lines:string[], row:integer, limit:integer):MdReadableBlock?
 ---@param parser MdReadableBlockParser
