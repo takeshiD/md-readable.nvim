@@ -9,21 +9,11 @@ local cache = require("md-readable.image.cache")
 function M.command(path, output, opts)
   opts = opts or {}
   local extension = path:lower():match("%.([%w]+)$")
-  local tool = opts.converter
-  if not tool then
-    for _, candidate in
-      ipairs(
-        extension == "svg" and { "rsvg-convert", "magick", "convert", "ffmpeg" } or { "magick", "convert", "ffmpeg" }
-      )
-    do
-      if vim.fn.executable(candidate) == 1 then
-        tool = candidate
-        break
-      end
-    end
-  end
+  local tool = opts.converter or require("md-readable.tools").executable(extension == "svg" and "svg" or "raster")
   if not tool or vim.fn.executable(tool) ~= 1 then
-    return nil, "install ImageMagick or an image converter to display this format"
+    return nil,
+      extension == "svg" and "install rsvg-convert or ImageMagick to display SVG images"
+        or "install ImageMagick or an image converter to display this format"
   end
   local name = vim.fs.basename(tool)
   if name == "rsvg-convert" then

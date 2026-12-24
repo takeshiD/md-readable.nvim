@@ -113,10 +113,7 @@ function M.resolve(raw, ctx)
   if anchor and anchor ~= "" then
     local headings = path == ctx.path and ctx.headings or nil
     if not headings then
-      local ok, parser = pcall(require, "md-readable.document.parser")
-      if ok then
-        headings = parser.parse(lines, { path = path }).headings
-      end
+      headings = require("md-readable.document.parser").parse(lines, { path = path }).headings
     end
     out.row = M.anchor(anchor, headings, ctx.adapter or (ctx.snapshot and ctx.snapshot.adapterId))
     if out.row == nil then

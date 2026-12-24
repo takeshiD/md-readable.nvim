@@ -96,3 +96,11 @@ observed post-change run measured startup at 1.42 ms and the first contents
 operation at 51.24 ms. Work is deferred to first use, not eliminated. These are
 single-run observations, not performance guarantees; fixture setup is excluded.
 Reading-only themes, source/reader modes and cursor synchronization are retained.
+
+## Optional tools and needless guards (2026-12-24)
+
+Neovim 0.13.0. **236 tests, 0 failures** (232 before; four new tests cover the
+optional tool list, converter selection, health output and plugin lookup).
+`tests/pty_navigation.lua` passes; StyLua and `git diff --check` pass. LuaLS with
+the Neovim 0.13 runtime reports no problems (2 deprecation warnings before).
+`:checkhealth md-readable` was inspected in a real Neovim TUI (vhs) before and after.

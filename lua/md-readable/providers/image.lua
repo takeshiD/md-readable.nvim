@@ -41,7 +41,11 @@ function M.resolve(session, target)
   if target:match("^[%a][%w+.-]*:") then
     return nil, false, "unsupported image scheme"
   end
-  local path = vim.uri_decode(target:gsub("[?#].*$", ""))
+  -- Percent-decoded here: vim.uri_decode is deprecated in Neovim 0.13 and its
+  -- replacement does not exist in 0.12.
+  local path = target:gsub("[?#].*$", ""):gsub("%%(%x%x)", function(hex)
+    return string.char(tonumber(hex, 16))
+  end)
   if path:sub(1, 1) == "/" then
     return vim.fs.normalize(path), false
   end

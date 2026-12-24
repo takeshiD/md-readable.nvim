@@ -72,7 +72,7 @@ local function color(win, opts)
   if opts.color then
     return opts.color
   end
-  local ns = vim.api.nvim_get_hl_ns and vim.api.nvim_get_hl_ns({ winid = win }) or 0
+  local ns = vim.api.nvim_get_hl_ns({ winid = win })
   local normal = vim.api.nvim_get_hl(math.max(ns, 0), { name = "Normal", link = false })
   local fallback = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
   local light = vim.o.background == "light"

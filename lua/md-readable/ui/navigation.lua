@@ -661,7 +661,7 @@ local function create_panel(session, st, kind, floating, focus)
     vim.cmd("leftabove " .. width .. "vsplit")
     win = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(win, buf)
-    vim.api.nvim_win_set_width(win, width)
+    vim.fn.win_execute(win, "vertical resize " .. width)
   end
   options(win)
   local panel = { buf = buf, win = win, kind = kind, floating = floating, entries = {} }

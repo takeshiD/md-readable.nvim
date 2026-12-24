@@ -44,8 +44,18 @@ Some writing support is also included.
 - Image display: a terminal that supports the Kitty graphics protocol
 > [!NOTE]
 > Works inside tmux with Kitty and Ghostty too (`allow-passthrough on`). Images are placed as placeholder text, so they scroll with the view and disappear when you switch tmux windows. WezTerm lacks placeholders, so images are shown as text instead.
-- Optional: ImageMagick or similar for image conversion, an installed `mmdc` for Mermaid, and `curl` for explicitly allowed web images.
-- Telescope / Snacks are needed only for their integrations. No tool is installed automatically.
+Everything else is optional. Nothing is installed automatically, and without a tool the reader shows a fallback instead of failing. `:checkhealth md-readable` lists what was found.
+
+| Optional                                       | Adds                                              | Without it               |
+| ---                                            | ---                                               | ---                      |
+| ImageMagick (`magick` / `convert`) or `ffmpeg` | JPEG, WebP, GIF, AVIF, BMP images (PNG needs none) | Alt text                 |
+| `rsvg-convert` or ImageMagick                  | SVG images                                        | Alt text                 |
+| `curl`                                         | Web images, when `images.remote` allows them      | Alt text                 |
+| `mmdc`                                         | Mermaid diagrams as images                        | The diagram's code       |
+| `termaid`                                      | Mermaid diagrams as text                          | The diagram's code       |
+| `git`                                          | Git signs beside the text                         | No signs                 |
+| mini.icons or nvim-web-devicons                | Code block language icons, Nerd Font alert icons  | No icon, Unicode symbols |
+| Telescope / Snacks                             | Their pickers                                     | Built-in panels          |
 
 # Usage
 

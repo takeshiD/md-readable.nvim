@@ -176,7 +176,7 @@ function M.apply(win, name, opts)
   end
   local state = windows[win]
   if not state then
-    local old = vim.api.nvim_get_hl_ns and vim.api.nvim_get_hl_ns({ winid = win }) or -1
+    local old = vim.api.nvim_get_hl_ns({ winid = win })
     state = { ns = vim.api.nvim_create_namespace("MdReadableTheme" .. win), previous_ns = old }
     windows[win] = state
   end
