@@ -1,5 +1,32 @@
 local M = {}
 local cache = require("md-readable.image.cache")
+local video_extensions = { mp4 = true, m4v = true, mov = true, webm = true, mkv = true, ogv = true, avi = true }
+
+--- True for a path or URL that names a video file.
+---@param path string
+---@return boolean
+function M.video(path)
+  local extension = path:gsub("[?#].*$", ""):lower():match("%.([%w]+)$")
+  return video_extensions[extension] == true
+end
+
+--- Command writing one frame of a video as PNG. Only ffmpeg extracts it
+--- (ImageMagick itself calls ffmpeg for video).
+---@param path string
+---@param output string
+---@param opts? MdReadableConfigImages
+---@return string[]? args
+---@return string? err
+function M.frame(path, output, opts)
+  local given = (opts or {}).converter
+  local tool = given and vim.fs.basename(given) == "ffmpeg" and given or "ffmpeg"
+  if vim.fn.executable(tool) ~= 1 then
+    return nil, "install ffmpeg to show the first frame of this video"
+  end
+  -- A video often opens on a black frame: take a representative early one.
+  local filter = "thumbnail=24,scale='min(2048,iw)':-1"
+  return { tool, "-nostdin", "-v", "error", "-y", "-i", path, "-frames:v", "1", "-vf", filter, output }
+end
 
 ---@param path string
 ---@param output string
@@ -8,6 +35,9 @@ local cache = require("md-readable.image.cache")
 ---@return string? err
 function M.command(path, output, opts)
   opts = opts or {}
+  if M.video(path) then
+    return M.frame(path, output, opts)
+  end
   local extension = path:lower():match("%.([%w]+)$")
   local tool = opts.converter
   if not tool then
@@ -45,6 +75,11 @@ function M.command(path, output, opts)
       output,
     }
   end
+  if extension == "svg" then
+    -- Rasterize the vector at four times its nominal size; at the default
+    -- density a small SVG is drawn small and then enlarged into a blur.
+    return { tool, "-background", "none", "-density", "384", path .. "[0]", "-resize", "2048x2048>", "PNG:" .. output }
+  end
   return { tool, path .. "[0]", "-resize", "2048x2048>", "PNG:" .. output }
 end
 
@@ -60,7 +95,9 @@ function M.ensure(path, opts, callback)
     callback(nil, stat --[[@as string]])
     return function() end
   end
-  if stat.size > (opts.max_bytes or 20 * 1024 * 1024) then
+  -- A video is never read into memory: ffmpeg takes the frame from the file.
+  local video = M.video(path)
+  if not video and stat.size > (opts.max_bytes or 20 * 1024 * 1024) then
     callback(nil, "image exceeds max_bytes")
     return function() end
   end
@@ -72,7 +109,9 @@ function M.ensure(path, opts, callback)
       callback(result, err)
     end
   end
-  local cancel_read = cache.read(path, opts.max_bytes, function(data, err)
+  ---@param data? string
+  ---@param err? string
+  local function convert(data, err)
     if not data then
       finish(nil, err)
       return
@@ -81,7 +120,7 @@ function M.ensure(path, opts, callback)
       finish(path)
       return
     end
-    local target, cache_err = cache.path("convert-v1:" .. identity .. ":" .. tostring(opts.converter), ".png", opts)
+    local target, cache_err = cache.path("convert-v2:" .. identity .. ":" .. tostring(opts.converter), ".png", opts)
     if not target then
       finish(nil, cache_err)
       return
@@ -121,7 +160,13 @@ function M.ensure(path, opts, callback)
     else
       finish(nil, result --[[@as string]])
     end
-  end)
+  end
+  local cancel_read = function() end
+  if video then
+    convert("")
+  else
+    cancel_read = cache.read(path, opts.max_bytes, convert)
+  end
   return function()
     cancelled = true
     cancel_read()

@@ -34,6 +34,7 @@ It provides a minimap, jumps across file links, index navigation for major SSGs,
     - Link kind markers (external ↗, document →, anchor #, file ⧉, etc.)
 - `Contents`
     - Image display (png, jpg, svg, webp, etc.)
+    - Video (mp4, webm, mov, etc.): one of the first frames with a `[Video: …]` label; `<CR>` opens it in your player. Needs `ffmpeg` for the frame, otherwise only the label is shown
     - Mermaid diagram rendering (mmdc, termaid)
 
 Some writing support is also included.

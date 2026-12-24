@@ -100,10 +100,11 @@ function M.parse(line, row, links, opts, start_col, end_col)
         elseif link.kind == "unresolved" then
           add(piece(line:sub(i, link.range["end"].byteColumn), i - 1, link.range["end"].byteColumn, "MdReadableMuted"))
         elseif link.kind == "image" then
+          local name = link.media == "video" and "Video" or "Image"
           local item =
-            piece(link.text ~= "" and link.text or "Image", link.label_start, link.label_end, link_group, "node")
+            piece(link.text ~= "" and link.text or name, link.label_start, link.label_end, link_group, "node")
           item.full_start, item.full_end = link.range.start.byteColumn, link.range["end"].byteColumn
-          add({ text = "[Image: " })
+          add({ text = "[" .. name .. ": " })
           add(item)
           add({ text = "]" })
         else
