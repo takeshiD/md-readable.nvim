@@ -4,7 +4,7 @@ return function(t)
   local minimap = require("md-readable.minimap")
   local dir = t.tempdir()
   t.write(dir .. "/a.md", { "# Title", "", "Some text to read." })
-  t.write(dir .. "/b.lua", { "return 1" })
+  t.write(dir .. "/b.txt", { "plain" })
   local function cleanup()
     for _, s in ipairs(vim.tbl_values(sessions.all())) do
       sessions.close(s)
@@ -20,6 +20,7 @@ return function(t)
       debounce = 0,
       width = 40,
       focus = { enable = false },
+      filetypes = { txt = false }, -- b.txt below is not a document to read
     }, opts or {}))
     vim.cmd("edit " .. dir .. "/a.md")
     vim.wo.number, vim.wo.wrap, vim.wo.statuscolumn = true, true, ""
@@ -43,7 +44,7 @@ return function(t)
 
   t.test("leaving the reading buffer by :edit restores the window options", function()
     local s = open({ minimap = { enable = false } })
-    vim.cmd("edit " .. dir .. "/b.lua")
+    vim.cmd("edit " .. dir .. "/b.txt")
     settle()
     t.ok(s.closed, "session ends")
     plain(":edit")

@@ -91,6 +91,17 @@ Open a Markdown file and run:
 :MdReadable close
 ```
 
+The reader reads these files. The extension decides the format; a buffer without a known extension follows its Neovim filetype (`markdown`, `mdx`, `rmd`, `quarto`, `text`), and `:MdReadable` on any other buffer reads it as Markdown.
+
+| Extension                                                  | Format     | Reading view                                                                                 |
+| ---                                                        | ---        | ---                                                                                          |
+| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                                     |
+| `rmd` `qmd`                                                | `markdown` | Markdown; chunk headers such as ```` ```{r setup, echo=FALSE} ```` show their language       |
+| `mdx`                                                      | `mdx`      | Markdown without `import` / `export` statements and `{/* comments */}`; components stay as written |
+| `txt` `text`                                               | `text`     | Plain text: lines are kept as written, nothing is markup, web addresses are links            |
+
+Links to these files open in the reading view; links to other files open as files. Set an extension to another format or to `false` in `filetypes` to change this.
+
 Setup is optional. See [Keymaps](#keymaps) for reading-buffer keys. Every action is also available as a command.
 
 | Command after `MdReadable`                        | Action                                                                                              |
@@ -256,17 +267,6 @@ require("md-readable").setup({
   },
 })
 ```
-
-The reader reads these files. The extension decides the format; a buffer without a known extension follows its Neovim filetype (`markdown`, `mdx`, `rmd`, `quarto`, `text`), and `:MdReadable` on any other buffer reads it as Markdown.
-
-| Extension                                                  | Format     | Reading view                                                                                 |
-| ---                                                        | ---        | ---                                                                                          |
-| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                                     |
-| `rmd` `qmd`                                                | `markdown` | Markdown; chunk headers such as ```` ```{r setup, echo=FALSE} ```` show their language       |
-| `mdx`                                                      | `mdx`      | Markdown without `import` / `export` statements and `{/* comments */}`; components stay as written |
-| `txt` `text`                                               | `text`     | Plain text: lines are kept as written, nothing is markup, web addresses are links            |
-
-Links to these files open in the reading view; links to other files open as files. Set an extension to another format or to `false` in `filetypes` to change this.
 
 The minimap shows the document and current position, with heading/code colors; it does not show Git differences or LSP diagnostics. Former `minimap.git` and `minimap.diagnostic` options are ignored. It starts no Git processes or index watchers. The independent reading-view signs use top-level `git.enable` (set it to `false` to avoid their Git processes/index watcher). Native Neovim diagnostics, `:MdReadable diagnostics` for navigation/media errors, and reading-only themes remain available.
 

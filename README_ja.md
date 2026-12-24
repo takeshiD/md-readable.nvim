@@ -91,6 +91,17 @@ Markdownを開いて実行します。
 :MdReadable close
 ```
 
+次のファイルを読めます。形式は拡張子で決まります。拡張子が対象外のbufferはNeovimのfiletype（`markdown`・`mdx`・`rmd`・`quarto`・`text`）に従い、それ以外のbufferで `:MdReadable` を実行した場合はMarkdownとして読みます。
+
+| 拡張子                                                     | 形式       | 読書表示                                                                              |
+| ---                                                        | ---        | ---                                                                                   |
+| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                              |
+| `rmd` `qmd`                                                | `markdown` | Markdown。```` ```{r setup, echo=FALSE} ```` のようなチャンク見出しから言語名を表示   |
+| `mdx`                                                      | `mdx`      | `import` / `export` 文と `{/* コメント */}` を除いたMarkdown。コンポーネントは原文のまま |
+| `txt` `text`                                               | `text`     | プレーンテキスト。行はそのまま、記法として解釈せず、URLだけリンクにします             |
+
+これらのファイルへのリンクは読書表示で開き、それ以外のファイルへのリンクはファイルとして開きます。`filetypes` で拡張子ごとに別の形式や `false` を指定すると変更できます。
+
 setupは任意です。読書bufferのキーマップは[キーマップ](#キーマップ)を参照してください。各操作はコマンドとしても実行できます。
 
 | `MdReadable`の後に続ける操作                      | 内容                                                                                           |
@@ -255,17 +266,6 @@ require("md-readable").setup({
   },
 })
 ```
-
-次のファイルを読めます。形式は拡張子で決まります。拡張子が対象外のbufferはNeovimのfiletype（`markdown`・`mdx`・`rmd`・`quarto`・`text`）に従い、それ以外のbufferで `:MdReadable` を実行した場合はMarkdownとして読みます。
-
-| 拡張子                                                     | 形式       | 読書表示                                                                              |
-| ---                                                        | ---        | ---                                                                                   |
-| `md` `markdown` `mdown` `mkd` `mkdn` `mdwn` `mdc` `livemd` | `markdown` | Markdown                                                                              |
-| `rmd` `qmd`                                                | `markdown` | Markdown。```` ```{r setup, echo=FALSE} ```` のようなチャンク見出しから言語名を表示   |
-| `mdx`                                                      | `mdx`      | `import` / `export` 文と `{/* コメント */}` を除いたMarkdown。コンポーネントは原文のまま |
-| `txt` `text`                                               | `text`     | プレーンテキスト。行はそのまま、記法として解釈せず、URLだけリンクにします             |
-
-これらのファイルへのリンクは読書表示で開き、それ以外のファイルへのリンクはファイルとして開きます。`filetypes` で拡張子ごとに別の形式や `false` を指定すると変更できます。
 
 ミニマップは文書の縮小表示と現在位置、見出し・コードの色を表示し、Git差分・LSP診断は表示しません。旧 `minimap.git` / `minimap.diagnostic` 設定は無視します。ミニマップ自体はGitプロセスやindex監視を開始しません。本文のsign columnは独立した `git.enable` で制御します（そのGitプロセス・index監視も止める場合は `false`）。Neovim標準の診断、ナビゲーション・画像エラーを確認する `:MdReadable diagnostics`、読書専用テーマ切り替えは引き続き使えます。
 

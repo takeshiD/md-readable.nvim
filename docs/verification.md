@@ -96,13 +96,3 @@ observed post-change run measured startup at 1.42 ms and the first contents
 operation at 51.24 ms. Work is deferred to first use, not eliminated. These are
 single-run observations, not performance guarantees; fixture setup is excluded.
 Reading-only themes, source/reader modes and cursor synchronization are retained.
-
-## File types (2026-12-24)
-
-Neovim 0.13.0. **241 tests, 0 failures** (232 before; nine new tests in
-`tests/test_filetypes.lua` cover extension and filetype detection, the
-`filetypes` option, link kinds, plain text rendering and copying, MDX
-statements and comments, R Markdown / Quarto chunk headers, and following
-`:edit` in the reading window). `tests/pty_navigation.lua`, StyLua and
-`git diff --check` pass. `notes.txt`, `page.mdx` and `report.qmd` from
-`tests/fixtures/filetypes/` were inspected in a real Neovim TUI (vhs) before and after.
