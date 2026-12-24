@@ -10,6 +10,24 @@ function M.video(path)
   return video_extensions[extension] == true
 end
 
+--- Command writing one frame of a video as PNG. Only ffmpeg extracts it
+--- (ImageMagick itself calls ffmpeg for video).
+---@param path string
+---@param output string
+---@param opts? MdReadableConfigImages
+---@return string[]? args
+---@return string? err
+function M.frame(path, output, opts)
+  local given = (opts or {}).converter
+  local tool = given and vim.fs.basename(given) == "ffmpeg" and given or "ffmpeg"
+  if vim.fn.executable(tool) ~= 1 then
+    return nil, "install ffmpeg to show the first frame of this video"
+  end
+  -- A video often opens on a black frame: take a representative early one.
+  local filter = "thumbnail=24,scale='min(2048,iw)':-1"
+  return { tool, "-nostdin", "-v", "error", "-y", "-i", path, "-frames:v", "1", "-vf", filter, output }
+end
+
 ---@param path string
 ---@param output string
 ---@param opts? MdReadableConfigImages
@@ -17,17 +35,11 @@ end
 ---@return string? err
 function M.command(path, output, opts)
   opts = opts or {}
+  if M.video(path) then
+    return M.frame(path, output, opts)
+  end
   local extension = path:lower():match("%.([%w]+)$")
   local tool = opts.converter
-  local video = M.video(path)
-  if video then
-    -- A video is shown by one of its first frames, which only ffmpeg extracts
-    -- (ImageMagick itself calls ffmpeg for video).
-    tool = tool and vim.fs.basename(tool) == "ffmpeg" and tool or "ffmpeg"
-    if vim.fn.executable(tool) ~= 1 then
-      return nil, "install ffmpeg to show the first frame of this video"
-    end
-  end
   if not tool then
     for _, candidate in
       ipairs(
@@ -59,8 +71,7 @@ function M.command(path, output, opts)
       "-frames:v",
       "1",
       "-vf",
-      -- A video often opens on a black frame: take a representative early one.
-      (video and "thumbnail=24," or "") .. "scale='min(2048,iw)':-1",
+      "scale='min(2048,iw)':-1",
       output,
     }
   end
