@@ -107,6 +107,26 @@ Setup is optional. See [Keymaps](#keymaps) for reading-buffer keys. Every action
 
 To edit a table, use `gs` to return to its corresponding source position. Reading operations leave unsaved source content unchanged. Copying decoration only leaves the registers unchanged. Copying a truncated cell including its `…` copies the whole original cell.
 
+## HTML in Markdown
+
+The HTML that GitHub renders inside Markdown is read as markup. The tags are hidden; the cursor, copying and `gs` still point at the original source.
+
+| HTML                                                                    | Reading view                                                        |
+| ---                                                                     | ---                                                                 |
+| `<h1>`–`<h6>`                                                           | Headings, listed in the outline                                     |
+| `<p align>`, `<div align>`, `<center>`                                  | Centered or right-aligned text, tables and images                   |
+| `<a href>`, `<img>`, `<picture>`                                        | Links and images, like their Markdown forms                         |
+| `<br>`, `<hr>`                                                          | Line break, rule                                                    |
+| `<b>` `<strong>` `<i>` `<em>` `<u>` `<ins>` `<s>` `<del>` `<mark>` `<code>` | Bold, italic, underline, strikethrough, highlight, inline code      |
+| `<kbd>`                                                                 | Key cap                                                             |
+| `<sub>`, `<sup>`                                                        | H₂O, mc² where Unicode has the character; `x^n` / `x_n`, or small print for a phrase |
+| `<details>` / `<summary>`                                               | Collapsible block (`<CR>` toggles); the summary may hold markup     |
+| `<table>`                                                               | Table, when every cell sits on one source line                      |
+| `<ul>` / `<ol>` / `<li>`, `<dl>` / `<dt>` / `<dd>`                      | Simple list lines                                                   |
+| `<!-- comment -->`                                                      | Hidden                                                              |
+
+Other tags (`<span>`, `<font>`, `<small>` …) are hidden and their text is kept. Unknown tags, such as `Vec<T>` or custom components, stay as written. CSS, `colspan` / `rowspan`, and numbering of `<ol>` are not interpreted.
+
 # Configuration
 
 ```lua

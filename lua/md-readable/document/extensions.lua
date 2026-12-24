@@ -34,7 +34,7 @@ end
 ---@param lines string[]
 ---@param row integer 0-based
 ---@param limit? integer Exclusive end row
----@return (MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs)?
+---@return MdReadableBlock?
 function M.parse(lines, row, limit)
   local line, n = lines[row + 1], math.min(limit or #lines, #lines)
   local kind, label = line:match("^%s*>%s*%[!([%w_-]+)%][+-]?%s*(.*)$")
@@ -56,6 +56,7 @@ function M.parse(lines, row, limit)
   end
   if line:match("^%s*<details[%s>]") then
     local finish, depth, summary, summary_row = row + 1, 1, "Details", row
+    local body_start ---@type integer?
     local inline_summary = line:match("<summary[^>]*>(.-)</summary>")
     if inline_summary then
       summary = inline_summary
@@ -74,20 +75,39 @@ function M.parse(lines, row, limit)
       if depth == 1 then
         local value = current:match("<summary[^>]*>(.-)</summary>")
         if value then
-          summary, summary_row = value, finish
+          summary, summary_row, body_start = value, finish, nil
+        elseif current:match("^%s*<summary[^>]*>%s*$") then
+          -- <summary> / title / </summary> on separate lines.
+          local title_row, closing = finish + 1, nil
+          while title_row < n and not lines[title_row + 1]:match("%S") do
+            title_row = title_row + 1
+          end
+          closing = title_row + 1
+          while closing < n and not lines[closing + 1]:match("%S") do
+            closing = closing + 1
+          end
+          if closing < n and lines[closing + 1]:match("^%s*</summary>%s*$") then
+            summary, summary_row, body_start = lines[title_row + 1]:match("^%s*(.-)%s*$"), title_row, closing + 1
+            finish = closing
+          end
         end
       end
       finish = finish + 1
     end
     if finish < n then
+      body_start = body_start or summary_row + 1
+      local body_end = finish
+      while body_end > body_start and not lines[body_end]:match("%S") do
+        body_end = body_end - 1 -- The blank line before </details> is not content.
+      end
       return {
         type = "details",
         start_row = row,
         end_row = finish + 1,
         title = summary,
         summary_row = summary_row,
-        body_start = summary_row + 1,
-        body_end = finish,
+        body_start = body_start,
+        body_end = body_end,
         open = line:match("%sopen[%s=>]") ~= nil,
       }
     end
@@ -182,5 +202,6 @@ function M.parse(lines, row, limit)
     end
     return { type = "tabs", start_row = row, end_row = finish, tabs = tabs }
   end
+  return require("md-readable.document.html").block(lines, row, limit)
 end
 return M

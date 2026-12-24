@@ -4,6 +4,7 @@ local M = {}
 ---@field text string Trimmed cell text
 ---@field start_col? integer Source start byte (0-based); absent for cells added by edits
 ---@field end_col? integer Source end byte (exclusive)
+---@field source_row? integer <table> cells only: the row holding this cell
 ---@class MdReadableTableRow
 ---@field source_row? integer Absent for rows added by edits
 ---@field cells MdReadableTableCell[]
@@ -12,6 +13,7 @@ local M = {}
 ---@field rows MdReadableTableRow[] Header first; the delimiter row is not included
 ---@field alignments MdReadableTableAlignment[]
 ---@field prefix string Container prefix (indent, "> ") repeated on every row
+---@field header? boolean <table> only: false when the first row has no <th>
 
 -- Byte coordinates refer to the original line, before whitespace trimming.
 ---@param line string

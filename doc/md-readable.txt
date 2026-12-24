@@ -107,6 +107,36 @@ jumps to its note; on a note's [id] label it returns to the first reference.
 Copying either yields the original [^id] Markdown. Footnotes are not listed
 by :MdReadable links. Undefined references stay plain text.
 
+HTML                                                     *md-readable-html*
+
+The HTML that GitHub renders inside Markdown is read as markup. Tags are
+hidden; the cursor, copying and :MdReadable source keep pointing at the
+original source text.
+
+    <h1>..<h6>              Headings, listed in the outline
+    <p align>, <div align>, <center>
+                            Centered or right-aligned text, tables, images
+    <a href>, <img>, <picture>
+                            Links and images, like their Markdown forms
+    <br>, <hr>              Line break, rule
+    <b> <strong> <i> <em> <u> <ins> <s> <del> <mark> <code>
+                            Inline styles
+    <kbd>                   Key cap
+    <sub>, <sup>            Unicode sub/superscript when it exists, else
+                            x_n / x^n; a phrase is shown as small print
+    <details>, <summary>    Collapsible block; the summary may hold markup
+    <table>                 Table, when every cell sits on one source line
+    <ul> <ol> <li>, <dl> <dt> <dd>
+                            Simple list lines
+    <!-- comment -->        Hidden
+
+Other tags (<span>, <font>, <small>, ...) are hidden and their text is kept.
+Unknown tags (Vec<T>, custom components) stay as written. CSS, colspan,
+rowspan and <ol> numbering are not interpreted.
+
+Highlight groups: MdReadableUnderline, MdReadableMark (links to Search) and
+MdReadableKbd (text color on the inline-code background, bold).
+
 FOCUS AND APPEARANCE                                      *md-readable-focus*
 
     :MdReadable focus on|off|toggle

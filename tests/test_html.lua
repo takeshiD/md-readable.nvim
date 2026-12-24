@@ -11,7 +11,9 @@ return function(t)
 
   t.test("html <p> paragraphs hide tags and keep inline Markdown", function()
     local value = draw({ '<p align="center">これは **太字** の段落です</p>' })
-    t.eq("これは 太字 の段落です", value.lines[1])
+    t.eq("これは 太字 の段落です", vim.trim(value.lines[1]))
+    t.ok(value.lines[1]:match("^%s+"), "align=center centers the line")
+    t.eq("左寄せ", draw({ "<p>左寄せ</p>" }).lines[1])
     local bold = false
     for _, h in ipairs(value.highlights) do
       bold = bold or h.group == "MdReadableBold"
@@ -23,14 +25,15 @@ return function(t)
   end)
 
   t.test("html <a href> is a link like Markdown links", function()
-    local source = { 'See <a href="https://x.org/a?b=1&amp;c=2">the <b>site</b></a> and `<a href="no">code</a>` [doc](d.md)' }
+    local source =
+      { 'See <a href="https://x.org/a?b=1&amp;c=2">the <b>site</b></a> and `<a href="no">code</a>` [doc](d.md)' }
     local doc = parse(source)
     t.eq(2, #doc.links, "code span is not a link")
     local link = doc.links[1]
     t.eq("https://x.org/a?b=1&c=2", link.target)
     t.eq("external", link.kind)
     local value = draw(source)
-    t.ok(value.lines[1]:find("the <b>site</b>↗ and", 1, true), value.lines[1])
+    t.ok(value.lines[1]:find("the site↗ and", 1, true), value.lines[1])
     t.ok(value.lines[1]:find('<a href="no">code</a> doc→', 1, true), value.lines[1])
     local map = source_map.new(source, value)
     local a = value.lines[1]:find("the", 1, true) - 1
@@ -54,7 +57,7 @@ return function(t)
     t.eq("ロゴ", doc.links[1].text)
     t.eq("x.png", doc.links[2].target)
     local value = draw(source)
-    t.eq("[Image: ロゴ]", value.lines[1])
+    t.eq("[Image: ロゴ]", vim.trim(value.lines[1]))
     t.ok(text(value):find("[Image: Image]", 1, true))
     local media = 0
     for _, m in ipairs(value.images or {}) do
@@ -111,9 +114,9 @@ return function(t)
     vim.cmd("silent! only!")
   end)
 
-  t.test("other html tags stay as source text", function()
-    local value = draw({ "<div>中身</div> <span>s</span>" })
-    t.ok(value.lines[1]:find("<div>中身</div>", 1, true), value.lines[1])
+  t.test("unknown html tags stay as source text", function()
+    local value = draw({ "<custom-tag>中身</custom-tag> Vec<T> <iframe src='a.html'></iframe>" })
+    t.eq("<custom-tag>中身</custom-tag> Vec<T> <iframe src='a.html'></iframe>", value.lines[1])
     local plain = draw({ "**bold** [x](a.md) ![i](p.png)" })
     t.eq("bold x→ [Image: i]", plain.lines[1])
   end)

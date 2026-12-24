@@ -176,6 +176,19 @@ function M.size(win, descriptor, pixel_width, pixel_height)
   return M.fit(pixel_width, pixel_height, columns, rows, descriptor.kind == "mermaid")
 end
 
+--- Window column of an image `columns` wide: its own column, or the one that
+--- centers / right-aligns it inside an aligned HTML block.
+---@param descriptor MdReadableRenderedImage
+---@param columns integer
+---@return integer
+function M.column(descriptor, columns)
+  local free = (descriptor.body_width or 0) - columns
+  if not descriptor.align or free <= 0 then
+    return descriptor.col or 0
+  end
+  return descriptor.align == "center" and math.floor(free / 2) or free
+end
+
 -- Transmits the PNG and creates its virtual (placeholder) placement.
 ---@param id integer
 ---@param data string PNG bytes
@@ -256,7 +269,7 @@ function M.show(path, win, descriptor, opts, callback)
       active[id].marks[#active[id].marks + 1] = vim.api.nvim_buf_set_extmark(buf, namespace, line, 0, {
         virt_text = { { M.placeholders(row, columns), group } },
         virt_text_pos = "overlay",
-        virt_text_win_col = descriptor.col or 0,
+        virt_text_win_col = M.column(descriptor, columns),
         -- Keep the background below (a code panel) behind transparent pixels.
         hl_mode = "combine",
       })

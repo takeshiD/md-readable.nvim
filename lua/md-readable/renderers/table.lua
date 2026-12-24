@@ -98,14 +98,24 @@ end
 ---@param cell MdReadableTableCell
 ---@return MdReadableRenderPiece[]
 local function cell_pieces(ctx, row, cell)
-  return inline.parse(
-    ctx.document.lines[row.source_row + 1],
-    row.source_row,
+  local source_row = cell.source_row or row.source_row --[[@as integer]]
+  local pieces = inline.parse(
+    ctx.document.lines[source_row + 1],
+    source_row,
     ctx.document.links,
     ctx.opts,
     cell.start_col,
     cell.end_col
   )
+  for _, item in ipairs(pieces) do
+    if item.line_break then -- A table row is one display line.
+      item.text = " "
+    end
+    if cell.source_row then
+      item.source_row = cell.source_row
+    end
+  end
+  return pieces
 end
 ---@param ctx MdReadableRenderContext
 ---@param display_row integer
@@ -121,7 +131,7 @@ local function metadata(ctx, display_row, row, cell, a, b, omitted, column, bloc
     row = display_row,
     start_col = a,
     end_col = b,
-    source_row = row.source_row,
+    source_row = cell.source_row or row.source_row --[[@as integer]],
     source_start = cell.start_col,
     source_end = cell.end_col,
     text = cell.text,
@@ -130,6 +140,8 @@ local function metadata(ctx, display_row, row, cell, a, b, omitted, column, bloc
     table_start = block.start_row,
   }
 end
+--- Also draws <table> blocks: their cells name their own source row, and
+--- `header = false` means the first row is an ordinary one.
 ---@param block MdReadableTable
 ---@param ctx MdReadableRenderContext
 function M.render(block, ctx)
@@ -195,7 +207,7 @@ function M.render(block, ctx)
       bytes = bytes + #padding
       local start = bytes
       for _, item in ipairs(value) do
-        if r == 1 and item.kind ~= "omission" then
+        if r == 1 and block.header ~= false and item.kind ~= "omission" then
           item.group = "MdReadableTableHeader"
         end
         pieces[#pieces + 1] = item
@@ -210,7 +222,7 @@ function M.render(block, ctx)
     for _, cell in ipairs(cells) do
       metadata(ctx, display_row, row, cell.cell, cell.a, cell.b, cell.omitted, cell.c, block)
     end
-    if r == 1 then
+    if r == 1 and block.header ~= false then
       local chunks = {}
       for _, w in ipairs(widths) do
         chunks[#chunks + 1] = string.rep("─", w + 2)

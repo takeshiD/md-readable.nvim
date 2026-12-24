@@ -17,6 +17,8 @@ local M = { extensions = {} }
 ---@field level integer 1-6
 ---@field text string
 ---@field text_col integer Byte column where the title text starts
+---@field title? string Text without tags (<h1>..<h6> headings)
+---@field align? MdReadableHtmlAlign
 ---@field heading? MdReadableHeading Set by the outline builder
 ---@class MdReadableBlockFootnote : MdReadableBlockBase
 ---@field type 'footnote'

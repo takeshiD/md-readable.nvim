@@ -69,7 +69,19 @@ function M.render(block, ctx)
     if start then
       title_piece.source_start, title_piece.source_end = start - 1, start - 1 + #block.title
     end
-    local row = ctx.emit({ { text = marker, group = group }, title_piece }, title_row, true)
+    local title_pieces = { { text = marker, group = group }, title_piece }
+    if start and text == block.title and block.type == "details" and not block.kind then
+      -- <summary> may hold inline markup: <b>, `code`, links.
+      title_pieces = { title_pieces[1] }
+      local inline = require("md-readable.renderers.inline")
+      for _, item in
+        ipairs(inline.parse(source, title_row, ctx.document.links, ctx.opts, start - 1, start - 1 + #block.title))
+      do
+        item.group = item.group or group
+        title_pieces[#title_pieces + 1] = item
+      end
+    end
+    local row = ctx.emit(title_pieces, title_row, true)
     if block.type == "details" then
       ctx.result.controls[#ctx.result.controls + 1] =
         { row = row, source_row = block.start_row, kind = "details", expanded = not not open }

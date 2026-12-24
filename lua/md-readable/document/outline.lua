@@ -16,7 +16,7 @@ function M.build(blocks, lines)
   local result, stack, seen = {}, {}, {}
   for _, block in ipairs(blocks) do
     if block.type == "heading" then
-      local title = block.text
+      local title = (block.title or block.text)
         :gsub("!?(%b[])%b()", function(s)
           return s:sub(2, -2)
         end)
