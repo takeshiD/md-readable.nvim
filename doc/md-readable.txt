@@ -216,6 +216,7 @@ CONFIGURATION                                            *md-readable-setup*
       use_default_keymaps = true,
       heading_rules = true,
       center = true,
+      statusline = false,
       links = { enable = true, icons = 'unicode' },
       navigation = {
         follow = true, -- contents start closed; gn / gO toggle
@@ -346,6 +347,20 @@ wide (float.width is the upper fraction of the screen). With center=true a
 wider window gets a blank 'statuscolumn' margin that centers the body;
 Neovim limits that column to about 47 cells, so very wide windows keep the
 body slightly left of center.
+
+Text wraps between words; CJK text wraps between characters, but not before
+closing punctuation. Wrapped list items continue under their text and
+wrapped quotations repeat their bar. Code wraps at the window edge.
+
+The reading buffer is named md-readable://<file>, so status lines and :ls
+say what is being read. With statusline=true the reading window gets its own
+'statusline': file › current section on the left; Focus state, position and
+the help key on the right. Your global 'statusline' is not changed.
+
+g? (actions.show_help) lists the keys of the reading view grouped by what
+they do: Move, Open, Find, Panels, View, Copy, Close, and "Yours" for
+functions mapped in setup(). A desc given in setup() replaces the built-in
+wording. Highlight groups: MdReadableHelpGroup, MdReadableHelpKey.
 Neovim-exit reading-position persistence is intentionally not implemented.
 
 KEYMAPS                                                  *md-readable-keymaps*

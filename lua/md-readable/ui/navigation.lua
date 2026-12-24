@@ -226,6 +226,7 @@ local function options(win)
     list = false,
   }) do
     vim.api.nvim_set_option_value(name, value, { win = win })
+    require("md-readable.ui.status").label(win, "Contents")
   end
   vim.api.nvim_set_option_value("winhighlight", "Normal:Normal,CursorLine:Visual", { win = win })
 end

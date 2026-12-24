@@ -116,6 +116,10 @@ require("md-readable").setup({
   width = 100,
   -- 広いwindowでは本文を中央に寄せる
   center = true,
+  -- true: 読書windowのステータス行に「ファイル › 現在の節」・位置・ヘルプのキーを表示する。
+  -- false(既定)は自分のステータス行をそのまま使う。どちらでも読書bufferの名前は
+  -- md-readable://<ファイル名> になる
+  statusline = false,
   -- 読書bufferのキーマップ。後述の「キーマップ」を参照
   keymaps = {},
   use_default_keymaps = true,

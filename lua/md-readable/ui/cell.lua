@@ -32,6 +32,7 @@ function M.open(session)
     title = " Cell source ",
   })
   vim.wo[win].wrap = true
+  require("md-readable.ui.status").label(win, "Cell source")
   for _, key in ipairs({ "q", "<Esc>" }) do
     vim.keymap.set("n", key, function()
       vim.api.nvim_win_close(win, true)

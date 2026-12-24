@@ -122,6 +122,7 @@ local M = {}
 ---@field theme string "default", "dark", "light"
 ---@field heading_rules boolean
 ---@field center boolean
+---@field statusline boolean true: reading windows show "file › section" and the help key in their own status line
 ---@field links MdReadableConfigLinks
 ---@field navigation MdReadableConfigNavigation
 ---@field table MdReadableConfigTable
@@ -230,6 +231,7 @@ local M = {}
 ---@field theme? string
 ---@field heading_rules? boolean
 ---@field center? boolean
+---@field statusline? boolean
 ---@field links? MdReadableUserConfigLinks
 ---@field layout? MdReadableLayout Deprecated; ignored (one contents panel)
 ---@field navigation? MdReadableUserConfigNavigation
@@ -256,6 +258,7 @@ M.defaults = {
   theme = "default",
   heading_rules = true,
   center = true,
+  statusline = false,
   links = { enable = true, icons = "unicode" }, -- "unicode", "ascii", false, or { external = "..", ... }
   navigation = {
     follow = true,

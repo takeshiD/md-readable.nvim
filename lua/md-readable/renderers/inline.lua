@@ -11,6 +11,7 @@ local M = {}
 ---@field full_start? integer Entire source element start (links / omitted cells)
 ---@field full_end? integer
 ---@field node_complete? boolean False for a truncated label fragment
+---@field hang? 'indent'|'repeat' Leading decoration: continuation lines are indented by its width, or repeat it
 ---@alias MdReadableLinkIconSet table<MdReadableLinkKind, string>
 ---@param text string
 ---@param a integer

@@ -199,6 +199,7 @@ function Session:refresh()
   local opts = vim.deepcopy(self.config) --[[@as MdReadableRenderOptions]]
   opts.tabstop = vim.bo[self.source_buf].tabstop
   vim.bo[self.read_buf].tabstop = opts.tabstop
+  require("md-readable.ui.status").name(self)
   local total = vim.api.nvim_win_get_width(self.read_win)
   opts.width = math.max(12, math.min(opts.width, total - 2))
   -- Center the body in wide windows with a blank status column, which keeps
@@ -525,7 +526,7 @@ function M.open(mode)
       height = height,
       style = "minimal",
       border = config.float.border,
-      title = " Markdown ",
+      title = " " .. vim.fn.fnamemodify(vim.api.nvim_buf_get_name(origin_buf), ":t") .. " ",
       title_pos = "center",
     })
   else
@@ -544,6 +545,9 @@ function M.open(mode)
     conceallevel = 0,
   }) do
     vim.wo[win][0][option] = value
+  end
+  if config.statusline then
+    require("md-readable.ui.status").attach(win)
   end
   ---@type MdReadableSession
   local self = setmetatable({

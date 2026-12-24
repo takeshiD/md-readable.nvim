@@ -19,6 +19,7 @@ function M.pieces(block, document, row, opts)
     local _, depth = a:gsub(">", "")
     start = #a
     prefix(string.rep("│ ", math.max(depth, 1)), "MdReadableQuote")
+    pieces[#pieces].hang = "repeat"
   elseif block.type == "list" then
     local indent, marker, spacing = line:match("^(%s*)([-+*])(%s+)")
     if not marker then
@@ -26,10 +27,12 @@ function M.pieces(block, document, row, opts)
     end
     start = #(indent or "") + #(marker or "") + #(spacing or "")
     prefix((indent or "") .. (#marker == 1 and "• " or marker .. " "), "MdReadableQuote")
+    pieces[#pieces].hang = "indent"
     local task = line:sub(start + 1):match("^%[([ xX])%]%s+")
     if task then
       local task_marker = line:sub(start + 1):match("^%[[ xX]%]%s+")
       prefix(task == " " and "☐ " or "☑ ", "MdReadableCheckbox")
+      pieces[#pieces].hang = "indent"
       start = start + #task_marker
     end
   end
