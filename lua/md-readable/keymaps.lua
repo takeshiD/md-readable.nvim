@@ -33,10 +33,12 @@ M.defaults = {
   ["gl"] = "actions.links",
   ["g/"] = "actions.search",
   ["gz"] = { "actions.toggle_focus", mode = { "n", "x" } },
-  ["go"] = "actions.toggle_minimap",
   ["za"] = "actions.expand",
 }
 local reserved = { mode = true, desc = true, callback = true, buffer = true }
+-- Actions of removed features. A key still mapped to one is dropped, so an
+-- older configuration keeps loading.
+local removed = { toggle_minimap = true, focus_minimap = true }
 
 -- Returns { lhs, mode, callback, desc, opts } or nil plus an error message.
 ---@param lhs string
@@ -52,6 +54,9 @@ function M.resolve(lhs, spec)
   local action, name, desc
   if type(target) == "string" then
     action, name = require("md-readable.actions").get(target)
+    if not action and removed[name] then
+      return nil
+    end
     if not action then
       return nil, string.format("keymaps[%q]: unknown action %q", lhs, target)
     end

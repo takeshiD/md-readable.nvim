@@ -14,7 +14,6 @@ return function(t)
     api.setup(vim.tbl_deep_extend("force", {
       navigation = { auto_open = false },
       images = { enable = false },
-      minimap = { enable = false },
       focus = { enable = false },
       debounce = 0,
     }, opts or {}))
@@ -120,11 +119,9 @@ return function(t)
     end
   end)
 
-  t.test("configured keymaps also work in the navigation, minimap and links panels", function()
+  t.test("configured keymaps also work in the navigation and links panels", function()
     local columns, lines = vim.o.columns, vim.o.lines
-    local minimap = require("md-readable.minimap")
     local s = open({
-      minimap = { enable = true },
       keymaps = {
         ["gN"] = {
           mode = "n",
@@ -150,20 +147,13 @@ return function(t)
     press("q")
     t.eq(nil, book(s), "q closes the panel")
     t.ok(not s.closed, "not the reading view")
-    -- Minimap: the default go toggles it from inside, a user key reaches the session.
-    local state = assert(minimap.get(s))
-    vim.api.nvim_set_current_win(state.win)
-    press("gX")
-    t.eq(true, s.focus_enabled, "gX in the minimap toggles Focus")
-    press("go")
-    t.eq(nil, minimap.get(s), "go in the minimap closes it")
     -- Links panel.
     vim.api.nvim_set_current_win(s.read_win)
     require("md-readable.ui.links").open(s)
     t.eq(s._links_panel.win, vim.api.nvim_get_current_win())
     t.eq(s, sessions.current(), "the links panel resolves its session")
     press("gX")
-    t.ok(not s.focus_enabled, "gX in the links panel")
+    t.ok(s.focus_enabled, "gX in the links panel")
     cleanup()
     vim.o.columns, vim.o.lines = columns, lines
   end)

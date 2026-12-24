@@ -504,7 +504,6 @@ local function follow(session, st, panel)
   vim.api.nvim_win_set_cursor(session.read_win, { display + 1, 0 })
   session:sync(session.read_win)
   require("md-readable.reader.focus").update(session)
-  require("md-readable.minimap").update(session)
   M.update(session)
 end
 ---@alias MdReadableNavFoldAction "collapse"|"expand"|"toggle"|"collapse_recursive"|"expand_recursive"|"collapse_all"|"expand_all"

@@ -1,8 +1,6 @@
 return function(t)
   local focus = require("md-readable.reader.focus")
   local theme = require("md-readable.ui.theme")
-  local mini = require("md-readable.minimap.render")
-  local minimap = require("md-readable.minimap")
   local next_id = 1000
   local function session(lines)
     next_id = next_id + 1
@@ -18,7 +16,7 @@ return function(t)
       read_buf = read,
       read_win = win,
       source_win = original,
-      config = { focus = {}, minimap = {} },
+      config = { focus = {} },
       rendered = { lines = lines },
       map = {
         to_display = function(_, row, col)
@@ -40,7 +38,6 @@ return function(t)
       vim.api.nvim_win_set_cursor(self.read_win, { row + 1, col })
     end
     s.cleanup = function()
-      minimap.close(s)
       focus.close(s)
       theme.close(win)
       if vim.api.nvim_win_is_valid(win) then
@@ -100,83 +97,6 @@ return function(t)
     t.eq({}, vim.api.nvim_get_hl(ns, { name = "Normal" }))
     theme.close(s.read_win)
     t.eq(original_ns, vim.api.nvim_get_hl_ns({ winid = s.read_win }))
-    s.cleanup()
-  end)
-
-  t.test("minimap picture fills its width and height without stretching small documents", function()
-    local function extent(output)
-      local cols = 0
-      for _, line in ipairs(output.lines) do
-        local cells = vim.fn.split(line, "\\zs")
-        for i = #cells, 1, -1 do
-          if cells[i] ~= "⠀" and cells[i] ~= " " then
-            cols = math.max(cols, i)
-            break
-          end
-        end
-      end
-      return cols, #output.lines
-    end
-    local wide = {}
-    for i = 1, 130 do
-      wide[i] = string.rep("x", 100)
-    end
-    -- 100 columns into 24 dots and 130 rows into 120 dots: a whole-number stride
-    -- left 2 cells and 13 rows empty.
-    t.eq({ 12, 30 }, { extent(mini.render(wide, { width = 12, height = 30 })) })
-    t.eq({ 12, 30 }, { extent(mini.render(wide, { width = 12, height = 30, mode = "ascii" })) })
-    t.eq({ 5, 1 }, { extent(mini.render({ string.rep("x", 10) }, { width = 12, height = 30 })) })
-  end)
-
-  t.test("Braille covers eight dots and ASCII preserves source mapping", function()
-    local output = mini.render({ "xx", "xx", "xx", "xx" }, { width = 1, height = 1 })
-    t.eq({ "⣿" }, output.lines)
-    t.eq({ 0, 0, 0, 0 }, output.display_to_mini)
-    t.eq({ 0 }, output.mini_to_display)
-    local ascii = mini.render({ "中\tx", "é", "", "z" }, { width = 4, height = 2, mode = "ascii" })
-    t.eq(2, #ascii.lines)
-    t.eq({ 0, 0, 1, 1 }, ascii.display_to_mini)
-    for _, line in ipairs(ascii.lines) do
-      t.eq(4, vim.fn.strdisplaywidth(line))
-    end
-  end)
-
-  t.test("minimap is only the picture and closes its nofile buffer cleanly", function()
-    theme.setup()
-    local s = session({ "a", "b", "c", "d", "e" })
-    local win = assert(minimap.open(s))
-    local buf = vim.api.nvim_win_get_buf(win)
-    t.eq("nofile", vim.bo[buf].buftype)
-    -- No annotation lanes: every cell of the window is picture.
-    local first = vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1]
-    t.eq(vim.api.nvim_win_get_width(win), vim.fn.strdisplaywidth(first))
-    local cell = vim.fn.char2nr(vim.fn.strcharpart(first, 0, 1))
-    t.ok(cell > 0x2800 and cell <= 0x28FF, "first column draws the document")
-    minimap.focus(s)
-    vim.api.nvim_win_set_cursor(win, { 2, 0 })
-    local keys = vim.api.nvim_replace_termcodes("<CR>", true, false, true)
-    vim.api.nvim_feedkeys(keys, "xt", false)
-    t.eq({ 4, 0 }, s.jumped)
-    minimap.close(s)
-    t.ok(not vim.api.nvim_win_is_valid(win))
-    t.ok(not vim.api.nvim_buf_is_valid(buf))
-    s.cleanup()
-  end)
-
-  t.test("minimap supports floating readers without exceeding their width budget", function()
-    local s = session({ "a", "b", "c" })
-    vim.api.nvim_win_set_config(s.read_win, { relative = "editor", row = 1, col = 1, width = 50, height = 10 })
-    local original = vim.api.nvim_win_get_width(s.read_win)
-    local win = assert(minimap.open(s))
-    t.eq("win", vim.api.nvim_win_get_config(win).relative)
-    t.ok(vim.api.nvim_win_get_width(win) + vim.api.nvim_win_get_width(s.read_win) + 2 <= original)
-    minimap.update(s)
-    minimap.close(s)
-    t.eq(original, vim.api.nvim_win_get_width(s.read_win))
-    vim.api.nvim_win_set_config(s.read_win, { width = 25 })
-    local before = #vim.api.nvim_list_wins()
-    t.eq(nil, minimap.open(s))
-    t.eq(before, #vim.api.nvim_list_wins())
     s.cleanup()
   end)
 end

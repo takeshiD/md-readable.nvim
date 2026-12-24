@@ -1,4 +1,4 @@
-# Main demo: 読書用バッファを開き、ミニマップ・アウトライン・Focus モードを順に見せる
+# Main demo: 読書用バッファを開き、アウトライン・Focus モードを順に見せる
 # Usage: vhs assets/tapes/readable.tape
 Output "assets/readable.gif"
 Source "assets/tapes/settings.tape"
@@ -15,11 +15,7 @@ Sleep 400ms
 Enter
 Sleep 2s
 
-# ミニマップ
-Type ":MdReadable minimap on"
-Sleep 400ms
-Enter
-Sleep 1.5s
+# 本文をスクロール
 Ctrl+D
 Sleep 900ms
 Ctrl+D

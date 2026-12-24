@@ -96,3 +96,14 @@ observed post-change run measured startup at 1.42 ms and the first contents
 operation at 51.24 ms. Work is deferred to first use, not eliminated. These are
 single-run observations, not performance guarantees; fixture setup is excluded.
 Reading-only themes, source/reader modes and cursor synchronization are retained.
+
+## Minimap removal (2026-12-24)
+
+Neovim 0.13.0. Before: **232 tests, 0 failures**. After: **219 tests, 0 failures**;
+the minimap tests were removed and one regression test covers the migration
+(ignored `minimap` option, ignored `actions.toggle_minimap` / `actions.focus_minimap`
+keys, no `go` key, no extra window, `:MdReadable minimap` reporting the removal).
+`tests/pty_navigation.lua` passes, StyLua and `git diff --check` pass, and LuaLS
+reports the same 2 deprecation warnings as `origin/main` (Neovim 0.13 API notes in
+providers/image.lua and ui/navigation.lua). The reading view was inspected in a
+real Neovim TUI (vhs) before and after; `assets/readable.gif` was recorded again.

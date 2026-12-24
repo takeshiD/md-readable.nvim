@@ -7,9 +7,9 @@
 | ![Jump Link](assets/jump_link.gif)   | ![SSG](assets/ssg.gif)
 
 
-| Focus Mode                      | Minimap Navigation             |
-| -----------                     | -------                        |
-| ![Focus Mode](assets/focus.gif) | ![Minimap](assets/minimap.gif) |
+| Focus Mode                      |
+| -----------                     |
+| ![Focus Mode](assets/focus.gif) |
 
 
 | Mermaid(mmdc)                  | Termaid                              |
@@ -17,11 +17,10 @@
 | ![MMDC](assets/media-mmdc.png) | ![Termaid](assets/media-termaid.png) |
 
 `md-readable`はmarkdownを読解するためのナビゲーション機能が特徴です。
-ミニマップ、ファイルリンク間ジャンプ、主要SSGのインデックスナビゲーション機能などを提供します。
+見出しツリー、ファイルリンク間ジャンプ、主要SSGのインデックスナビゲーション機能などを提供します。
 
 - `Navigation`
     - 見出しツリー
-    - ミニマップ
     - Focus Mode
     - 主要SSGに対応したナビゲーション
         - 対応SSG: mdBook, Docusaurus, MkDocs, Zensical, Astro/Starlight, HonKit, GitBook
@@ -65,7 +64,7 @@
     keymaps = {
       ["]]"] = { mode = "n", "actions.heading_next", desc = "Next Heading" },
       ["[["] = { mode = "n", "actions.heading_prev", desc = "Previous Heading" },
-      ["go"] = { mode = "n", "actions.toggle_minimap", desc = "Toggle Minimap" },
+      ["gl"] = { mode = "n", "actions.links", desc = "Link List" },
       ["g?"] = { mode = "n", "actions.show_help", desc = "Show Help" },
       ["za"] = false, -- 既定のキーを無効化
     },
@@ -73,7 +72,6 @@
     links = { enable = true }, -- false: リンクの強調表示と種別記号を出さない
     table = { enable = true }, -- false: 表を整形せずMarkdownのまま表示
     focus = { enable = true }, -- 読書表示を開いた時点でFocusを有効にする
-    minimap = { enable = true }, -- 読書表示を開いた時点でミニマップを表示する
     images = { enable = true },
     mermaid = { enable = true },
   },
@@ -100,7 +98,6 @@ setupは任意です。読書bufferのキーマップは[キーマップ](#キ�
 | `search [pattern]`                                | 省略した内容を含む原文検索                                                                     |
 | `focus on/off/toggle`                             | 段落Focus。Visual範囲を指定して起動すると行範囲を固定                                          |
 | `theme default/dark/light`                        | 読書表示だけの配色変更                                                                         |
-| `minimap on/off/toggle/focus`                     | ミニマップ。カーソル移動で本文が追従、Enterで本文へ戻る                                        |
 | `expand` / `tab [index]`                          | 省略内容の展開、静的タブの選択                                                                 |
 | `images allow/deny`                               | この読書Sessionでの外部画像取得の許可・禁止                                                    |
 | `refresh` / `diagnostics`                         | 構造の再取得、ナビゲーション・画像エラーの確認                                                 |
@@ -135,15 +132,6 @@ require("md-readable").setup({
     enable = true,
     coefficient = 0.5,
     span = 0,
-  },
-  minimap = {
-    -- 縮小表示のみ。Git差分・LSP診断の注釈欄はありません
-    -- 読書表示を開いた時点でミニマップを表示する
-    enable = true,
-    -- ミニマップでカーソルを動かすと本文が追従する
-    follow = true,
-    width = 14,
-    mode = "braille",
   },
   navigation = {
     -- 目次は初期状態で閉じ、gn / gO で開閉する
@@ -249,9 +237,7 @@ require("md-readable").setup({
 })
 ```
 
-ミニマップは文書の縮小表示と現在位置、見出し・コードの色を表示し、Git差分・LSP診断は表示しません。旧 `minimap.git` / `minimap.diagnostic` 設定は無視します。ミニマップ自体はGitプロセスやindex監視を開始しません。本文のsign columnは独立した `git.enable` で制御します（そのGitプロセス・index監視も止める場合は `false`）。Neovim標準の診断、ナビゲーション・画像エラーを確認する `:MdReadable diagnostics`、読書専用テーマ切り替えは引き続き使えます。
-
-各機能の`enable`で有効・無効を切り替えます。`links.enable = false`ではリンクの強調表示と種別記号を出さず、ラベルを本文として表示します（リンク一覧と移動は使えます）。`table.enable = false`では表を整形せずMarkdownのまま表示します。`focus.enable`と`minimap.enable`は読書表示を開いた時点でFocusとミニマップを有効にします（開いた後は`gz`・`go`で切り替え）。`images.enable`・`mermaid.enable`は画像・Mermaidの描画を切り替えます。以前の`images.enabled`・`mermaid.enabled`も引き続き使えます。
+各機能の`enable`で有効・無効を切り替えます。`links.enable = false`ではリンクの強調表示と種別記号を出さず、ラベルを本文として表示します（リンク一覧と移動は使えます）。`table.enable = false`では表を整形せずMarkdownのまま表示します。`focus.enable`は読書表示を開いた時点でFocusを有効にします（開いた後は`gz`で切り替え）。`images.enable`・`mermaid.enable`は画像・Mermaidの描画を切り替えます。以前の`images.enabled`・`mermaid.enabled`も引き続き使えます。
 
 Mermaidの図が表示されず、`:MdReadable diagnostics`に「Failed to launch the browser process」とSUID sandboxのエラーが出る場合は、mmdcが使うChromiumの隔離機能が動いていません（NixでChromiumを導入した環境でよく起きます）。`mermaid.mmdc_opts.no_sandbox = true`にすると`--no-sandbox`で起動します。隔離機能を切るため、信頼できる文書にだけ使ってください。
 
@@ -295,15 +281,17 @@ git = {
 
 利用可能幅が `navigation.width + navigation.min_body_width + 1`（既定77桁）以上なら左サイドバー、それ未満なら一時的なfloatです。リサイズで配置を変更し、floatでページ・見出しを選ぶと閉じて本文に戻ります。floatの読書表示では目次もfloatになります。24桁×8行未満では開けません。
 
+ミニマップは廃止しました。`minimap` 設定と、`actions.toggle_minimap` / `actions.focus_minimap` を割り当てたキーは無視するので、古い設定のまま読み込めます。`:MdReadable minimap` は廃止を知らせます。文書内の移動には目次パネル（`gO`）を使ってください。
+
 移行: 旧 `layout = "integrated" | "separate" | "ondemand"`、`navigation.auto_open`、`navigation.enable`、`navigation.style` は削除してください。互換入力として受け付けますが無視します。旧 `nav/outline float|sidebar` と `toggle_nav({ float = ... })`、`toggle_nav_float/sidebar` も同じ自動配置パネルの開閉になります。原文と読書表示の `current / vert / float` は変更しません。読書専用テーマも引き続き使えます。
 
-狭い画面では本文幅を優先し、目次をfloatingで選択できます。Nerd Fontは不要で、ミニマップには`mode = "ascii"`もあります。
+狭い画面では本文幅を優先し、目次をfloatingで選択できます。Nerd Fontは不要です。
 
 動的なSSG設定は実行しません。必要に応じてLua / JSONの共通ナビゲーションproviderを指定できます。詳細は`:help md-readable-providers`と[SSG対応表](tests/fixtures/navigation/SUPPORTED.md)を参照してください。
 
 # キーマップ
 
-グローバルキーマップは追加しません。読書表示を開くキーは上のlazy.nvimの例のように`keys`で割り当ててください。読書bufferには次のキーマップが既定で入ります。`g?`で現在のキーマップ一覧を表示できます。同じキーマップはナビゲーション・ミニマップ・リンク一覧のパネルでも使えます。パネルでは、同じキーに割り当てたパネル固有のキー（`<CR>`・`q`・`<Esc>`・`h`/`l`など）が優先されます。
+グローバルキーマップは追加しません。読書表示を開くキーは上のlazy.nvimの例のように`keys`で割り当ててください。読書bufferには次のキーマップが既定で入ります。`g?`で現在のキーマップ一覧を表示できます。同じキーマップはナビゲーション・リンク一覧のパネルでも使えます。パネルでは、同じキーに割り当てたパネル固有のキー（`<CR>`・`q`・`<Esc>`・`h`/`l`など）が優先されます。
 
 | キー        | action                                          | 内容                                            |
 | ---         | ---                                             | ---                                             |
@@ -318,13 +306,11 @@ git = {
 | `gl`        | `actions.links`                                 | リンク一覧                                      |
 | `g/`        | `actions.search`                                | 省略した内容を含む原文検索                      |
 | `gz`        | `actions.toggle_focus`                          | Focus切替。Visual選択中は選択行にFocus          |
-| `go`        | `actions.toggle_minimap`                        | ミニマップ                                      |
 | `za`        | `actions.expand`                                | 省略内容の展開・折りたたみ                      |
 
 このほか
 
 - `actions.select`
-- `actions.focus_minimap`
 - `actions.next_tab`
 - `actions.refresh`
 - `actions.diagnostics`

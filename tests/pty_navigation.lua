@@ -53,7 +53,7 @@ local ok, err = xpcall(function()
     vim.opt.runtimepath:prepend(cwd)
     vim.cmd("runtime plugin/md-readable.lua")
     require("md-readable").setup({
-      minimap = { enable = false }, focus = { enable = false },
+      focus = { enable = false },
       watch = { enable = false }, images = { enable = false },
     })
     vim.cmd.edit(vim.fn.fnameescape(path))

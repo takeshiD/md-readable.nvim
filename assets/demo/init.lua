@@ -1,4 +1,4 @@
--- Minimap setup for demo
+-- Reader setup for demos
 -- Usage: nvim -u assets/demo/init.lua <file.md>
 -- When environment variable `MD_READABLE_DEMO_MERMAID` set "termaid", mermaid codeblock is drawn ascii diagram via termaid.
 local here = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2))
@@ -21,8 +21,6 @@ vim.g.mapleader = " "
 require("md-readable").setup({
   width = 80,
   focus = { enable = true, coefficient = 0.65 },
-  -- Picture/current position only; Git signs below belong to the reader.
-  minimap = { enable = false, width = 16 },
   navigation = { width = 28, min_body_width = 48 }, -- starts closed; gn / gO toggle
   git = { enable = true },
   watch = { enable = true },

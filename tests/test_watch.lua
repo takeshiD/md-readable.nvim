@@ -12,7 +12,6 @@ return function(t)
     api.setup(vim.tbl_deep_extend("force", {
       navigation = { auto_open = false },
       images = { enable = false },
-      minimap = { enable = false },
       focus = { enable = false },
       debounce = 0,
     }, opts or {}))

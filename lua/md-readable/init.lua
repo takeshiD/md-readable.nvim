@@ -22,7 +22,6 @@ local commands = {
   "search",
   "focus",
   "theme",
-  "minimap",
   "expand",
   "tab",
   "images",
@@ -34,7 +33,6 @@ local commands = {
 local arguments = {
   focus = { "on", "off", "toggle" },
   theme = { "default", "dark", "light" },
-  minimap = { "on", "off", "toggle", "focus" },
   images = { "allow", "deny" },
   nav = { "float", "sidebar" },
   outline = { "float", "sidebar" },
@@ -104,6 +102,9 @@ function M.action(command, args, opts)
   end
   if command == "source" then
     return require("md-readable.reader.session").source()
+  end
+  if command == "minimap" then
+    errors.user("The minimap was removed; use :MdReadable outline (gO) to move around the document")
   end
   if not vim.tbl_contains(commands, command) then
     errors.user("Unknown MdReadable command: " .. command)
@@ -187,10 +188,6 @@ function M.action(command, args, opts)
     end
     s.config.theme = name
     require("md-readable.reader.focus").update(s)
-  elseif command == "minimap" then
-    local map = require("md-readable.minimap")
-    local action = ({ on = "open", off = "close", focus = "focus", toggle = "toggle" })[args[1] or "toggle"]
-    map[action](s)
   elseif command == "expand" then
     local row = source_position(s)
     s.expanded[row] = not s.expanded[row]

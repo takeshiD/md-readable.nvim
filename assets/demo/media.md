@@ -10,7 +10,7 @@ Mermaid code blocks are rendered as diagrams inside the code panel.
 flowchart LR
     A[Markdown] --> B{Parser}
     B --> C[Reading view]
-    B --> D[Minimap]
+    B --> D[Outline]
     B --> E[Outline]
     C --> F((You))
 ```

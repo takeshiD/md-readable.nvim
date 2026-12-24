@@ -76,7 +76,6 @@ return function(t)
       cleanup()
       api.setup({
         navigation = { auto_open = false },
-        minimap = { enable = false },
         focus = { enable = false },
         git = { enable = false },
         watch = { enable = false },
