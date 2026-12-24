@@ -386,6 +386,29 @@ User entries replace defaults per key. use_default_keymaps=false keeps only
 the listed keys; keymaps=false installs none. y/Y, / ? n N and
 CTRL-O/CTRL-I are always installed and are not part of this table.
 
+FILE TYPES                                               *md-readable-filetypes*
+
+The filetypes option maps a lower-case file extension to a format:
+
+    markdown   Markdown. Defaults: md, markdown, mdown, mkd, mkdn, mdwn, mdc,
+               livemd, and R Markdown / Quarto (rmd, qmd). Chunk headers such
+               as ```{r setup, echo=FALSE} or ```{.haskell} name the language.
+    mdx        Markdown without import/export statements and {/* comments */}
+               (default: mdx). Components stay as written; nothing is run.
+    text       Plain text (defaults: txt, text). Lines are kept as written,
+               nothing is read as markup, and web addresses are links.
+
+    require('md-readable').setup({
+      filetypes = { txt = 'markdown', rst = 'text', mdx = false },
+    })
+
+false removes an extension. A buffer without a known extension follows its
+Neovim filetype (markdown, mdx, rmd, quarto, text); :MdReadable on any other
+buffer reads it as Markdown. Links to files of these extensions open in the
+reading view, other files open as files. When another file is edited in the
+reading window, the view follows it if it is one of these files and closes
+otherwise.
+
 PROVIDERS                                                *md-readable-providers*
 
 Configure adapters.adapter and adapters.root_dir to select a project

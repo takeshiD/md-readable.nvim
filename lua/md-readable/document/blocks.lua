@@ -25,7 +25,7 @@ local M = { extensions = {} }
 ---@field text_col integer
 ---@class MdReadableBlockPlain : MdReadableBlockBase
 ---@field type 'blank'|'reference'|'rule'|'quote'|'list'|'paragraph'
----@alias MdReadableBlock MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockBase
+---@alias MdReadableBlock MdReadableBlockHidden|MdReadableBlockText|MdReadableBlockFrontmatter|MdReadableBlockCode|MdReadableBlockHeading|MdReadableBlockFootnote|MdReadableBlockPlain|MdReadableBlockCallout|MdReadableBlockDetails|MdReadableBlockTabs|MdReadableTable|MdReadableBlockBase
 --- Extension parsers see the block's source rows [row, limit); nil means "not mine".
 ---@alias MdReadableBlockParser fun(lines:string[], row:integer, limit:integer):MdReadableBlock?
 ---@param parser MdReadableBlockParser
@@ -36,10 +36,12 @@ end
 ---@param lines string[]
 ---@param start_row? integer 0-based; defaults to 0
 ---@param end_row? integer Exclusive; defaults to #lines
+---@param format? MdReadableFormat "mdx" also finds import/export statements and JSX comments
 ---@return MdReadableBlock[]
-function M.scan(lines, start_row, end_row)
+function M.scan(lines, start_row, end_row, format)
   local result, row = {}, start_row or 0
   local limit = end_row or #lines
+
   while row < limit do
     local line, block = lines[row + 1], nil
     if row == 0 and (line == "---" or line == "+++") then
@@ -49,6 +51,9 @@ function M.scan(lines, start_row, end_row)
           break
         end
       end
+    end
+    if not block and format == "mdx" then
+      block = require("md-readable.document.formats").mdx(lines, row, limit)
     end
     local indent, fence, info = line:match("^(%s*)(`+)%s*(.*)$")
     if not fence then
@@ -74,7 +79,9 @@ function M.scan(lines, start_row, end_row)
         end_row = math.min(finish + 1, limit),
         body_start = row + 1,
         body_end = finish,
-        language = info:match("^([^%s{]+)") or "",
+        -- "lua", "lua title=x", and the braces of R Markdown, Quarto and
+        -- Pandoc: "{r setup, echo=FALSE}", "{python}", "{.haskell .numberLines}".
+        language = info:match("^([^%s{]+)") or info:match("^{%s*%.?([%w_+#-]+)") or "",
         info = info,
       }
     end

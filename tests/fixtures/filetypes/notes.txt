@@ -1,0 +1,18 @@
+RELEASE NOTES
+=============
+
+    This paragraph is indented by four spaces. In a text file that is
+    layout, not a code block.
+
+* Stars and _underscores_ are ordinary characters here.
+* snake_case_names and 2 * 3 * 4 stay as they were written.
+
+  +--------+--------+
+  | column | column |
+  +--------+--------+
+
+Lines keep the breaks of the file,
+so a list of short lines
+stays a list of short lines.
+
+Report problems at https://example.com/issues or by mail.

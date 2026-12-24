@@ -61,6 +61,7 @@
 ---@field changedtick integer
 ---@field bufnr? integer
 ---@field path? string
+---@field format? MdReadableFormat
 ---@alias MdReadableSessionMode "current"|"vert"|"float"
 -- Methods (refresh, jump_source, navigate, ...) are defined in reader/session.lua.
 ---@class MdReadableSession

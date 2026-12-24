@@ -7,6 +7,7 @@ local M = {}
 ---@field changedtick? integer
 ---@field bufnr? integer
 ---@field path? string
+---@field format? MdReadableFormat Defaults to "markdown"
 ---@param parser MdReadableBlockParser
 function M.register(parser)
   require("md-readable.document.blocks").register(parser)
@@ -17,14 +18,22 @@ end
 function M.parse(lines, opts)
   opts = opts or {}
   local original = vim.deepcopy(lines)
-  local blocks = require("md-readable.document.blocks").scan(original)
+  local format = opts.format or "markdown"
+  local blocks = format == "text" and require("md-readable.document.formats").text(original)
+    or require("md-readable.document.blocks").scan(original, nil, nil, format)
   local links, tables, excluded, outline_blocks = {}, {}, {}, {}
   ---@param items MdReadableBlock[]
   ---@param source_lines string[] Lines the blocks were scanned from (container prefixes removed)
   local function collect(items, source_lines)
     for _, block in ipairs(items) do
       outline_blocks[#outline_blocks + 1] = block
-      if block.type == "code" or block.type == "frontmatter" or block.type == "reference" then
+      if
+        block.type == "code"
+        or block.type == "frontmatter"
+        or block.type == "reference"
+        or block.type == "esm"
+        or block.type == "comment"
+      then
         for row = block.start_row, block.end_row - 1 do
           excluded[row] = true
         end
@@ -78,7 +87,10 @@ function M.parse(lines, opts)
   for row, line in ipairs(original) do
     if not excluded[row - 1] then
       for _, link in ipairs(require("md-readable.document.links").parse(line, row - 1, references)) do
-        links[#links + 1] = link
+        -- Plain text has no link syntax; only written-out addresses are links.
+        if format ~= "text" or link.style == "bare" then
+          links[#links + 1] = link
+        end
       end
     end
   end
@@ -108,6 +120,7 @@ function M.parse(lines, opts)
     changedtick = opts.changedtick or 0,
     bufnr = opts.bufnr,
     path = opts.path,
+    format = format,
   }
 end
 return M

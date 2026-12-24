@@ -135,6 +135,7 @@ local M = {}
 ---@field git MdReadableConfigGit
 ---@field float MdReadableConfigFloat
 ---@field adapters MdReadableNavOptions
+---@field filetypes table<string, MdReadableFormat|false> File extension to format
 ---@field highlights? table<string, vim.api.keyset.highlight> Highlight group overrides
 
 ---@class MdReadableUserConfigLinks
@@ -244,6 +245,7 @@ local M = {}
 ---@field git? MdReadableUserConfigGit
 ---@field float? MdReadableUserConfigFloat
 ---@field adapters? MdReadableNavOptions
+---@field filetypes? table<string, MdReadableFormat|false> Extension (lower-case, no dot) to "markdown", "mdx", "text" or false
 ---@field highlights? table<string, vim.api.keyset.highlight>
 
 ---@type MdReadableConfig
@@ -299,6 +301,24 @@ M.defaults = {
   },
   float = { width = 0.85, height = 0.85, border = "rounded" },
   adapters = {},
+  -- Files the reader reads, by extension: "markdown", "mdx" (Markdown without
+  -- its import/export lines) or "text" (plain text, nothing is markup).
+  -- false removes an extension; other buffers follow their Neovim filetype.
+  filetypes = {
+    md = "markdown",
+    markdown = "markdown",
+    mdown = "markdown",
+    mkd = "markdown",
+    mkdn = "markdown",
+    mdwn = "markdown",
+    mdc = "markdown",
+    livemd = "markdown",
+    rmd = "markdown",
+    qmd = "markdown",
+    mdx = "mdx",
+    txt = "text",
+    text = "text",
+  },
 }
 ---@type MdReadableConfig
 M.options = vim.deepcopy(M.defaults)
@@ -415,6 +435,8 @@ function M.setup(opts)
   for name, icon in pairs(value.navigation.fold.icons) do
     assert(type(icon) == "string", "navigation.fold.icons." .. name .. " must be a string")
   end
+  local filetypes_err = require("md-readable.filetypes").validate(value.filetypes)
+  assert(not filetypes_err, filetypes_err)
   local code_err = require("md-readable.ui.code_theme").validate(value.code)
   assert(not code_err, code_err)
   for kind, sign in pairs(value.git.signs) do
