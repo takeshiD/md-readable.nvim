@@ -208,6 +208,19 @@ denied web image, or absent mmdc reserves none, and a failed download,
 conversion or display releases its rows. :MdReadable diagnostics lists the
 reasons; :MdReadable refresh retries failed items.
 
+SVG images are rasterized larger than their nominal size (rsvg-convert, or
+ImageMagick at four times the default density), so small vector images stay
+sharp in the image box.
+
+A video (mp4, m4v, mov, webm, mkv, ogv, avi) written as an image
+(![Demo](demo.mp4)) or as <video src="demo.mp4" title="Demo"></video> reads
+as "[Video: Demo]" followed by one of its first frames; :MdReadable open
+(<CR>) on the label opens the file or URL with vim.ui.open(). The frame needs
+ffmpeg. Without it the label is shown alone and :MdReadable diagnostics says
+"install ffmpeg to show the first frame of this video". Videos do not play
+inside the reading view. A web video follows the rules of web images
+(:MdReadable images allow, images.max_bytes).
+
 CONFIGURATION                                            *md-readable-setup*
 >
     require('md-readable').setup({

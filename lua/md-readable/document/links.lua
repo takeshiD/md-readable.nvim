@@ -10,6 +10,7 @@ local M = {}
 ---@field label_end integer Label end byte (exclusive)
 ---@field style MdReadableLinkStyle
 ---@field definition_row? integer Footnote definition row (footnotes only)
+---@field media? 'video' Images only: the target is a video, shown by its first frame
 ---@class MdReadableReference
 ---@field row integer Definition row (0-based)
 ---@field target? string Link reference definitions only
@@ -94,12 +95,42 @@ end
 local function decode(value)
   return (value:gsub("&quot;", '"'):gsub("&#39;", "'"):gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&amp;", "&"))
 end
+---@param target string
+---@return 'video'?
+local function media(target)
+  return require("md-readable.image.convert").video(target) and "video" or nil
+end
 function M.html(line, i, row)
-  local tag = line:match("^<[aA]%s[^<>]*>", i) or line:match("^<[iI][mM][gG][%s/][^<>]*>", i)
+  local tag = line:match("^<[aA]%s[^<>]*>", i)
+    or line:match("^<[iI][mM][gG][%s/][^<>]*>", i)
+    or line:match("^<[vV][iI][dD][eE][oO]%s[^<>]*>", i)
   if not tag then
     return nil
   end
   local tag_end = i + #tag - 1
+  if tag:sub(2, 6):lower() == "video" then
+    -- <video src="demo.mp4"></video>: an image-like link, labelled by its title or file name.
+    local src, src_start, src_end = attribute(tag, i, "src")
+    if not src then
+      return nil
+    end
+    local title, title_start, title_end = attribute(tag, i, "title")
+    local _, close_end = line:find("^%s*</[vV][iI][dD][eE][oO]%s*>", tag_end + 1)
+    if not title or title == "" then
+      local name = src:gsub("[?#].*$", ""):match("[^/]*$")
+      title, title_start, title_end = name, src:find("[?#]") and src_start or src_end - #name + 1, src_end
+    end
+    return {
+      text = decode(title),
+      target = decode(src),
+      kind = "image",
+      media = "video",
+      range = range(row, i - 1, close_end or tag_end),
+      label_start = title_start - 1,
+      label_end = title_end,
+      style = "html",
+    }
+  end
   if tag:sub(2, 2):lower() == "a" then
     local href = attribute(tag, i, "href")
     local close_start, close_end = line:find("</[aA]%s*>", tag_end + 1)
@@ -132,6 +163,7 @@ function M.html(line, i, row)
     text = alt and decode(alt) or "",
     target = decode(src),
     kind = "image",
+    media = media(decode(src)),
     range = range(row, i - 1, tag_end),
     label_start = alt_start - 1,
     label_end = alt_end,
@@ -221,6 +253,7 @@ function M.parse(line, row, references)
             label_start = a,
             label_end = close - 1,
             style = style,
+            media = image and media(target) or nil,
           }
           i = finish + 1
         else

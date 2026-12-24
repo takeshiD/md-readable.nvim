@@ -156,7 +156,14 @@ function M.unavailable(session, descriptor)
     return not (session.config.images or {}).remote and "web images are denied; use :MdReadable images allow" or nil
   end
   local identity, missing = cache.identity(path)
-  return not identity and missing --[[@as string]] or nil
+  if not identity then
+    return missing --[[@as string]]
+  end
+  if convert.video(path) then
+    local _, converter_err = convert.command(path, "", session.config.images)
+    return converter_err
+  end
+  return nil
 end
 
 -- Returns the render-time predicate deciding which media reserve rows.
