@@ -37,6 +37,7 @@ M.outline = { callback = command("outline"), desc = "Toggle contents (including 
 M.select = { callback = command("select"), desc = "Select navigation adapter or tree" }
 M.links = { callback = command("links"), desc = "Document links" }
 M.search = { callback = command("search"), desc = "Search source including omitted text" }
+M.focus_unit = { callback = command("focus", "cycle"), desc = "Focus unit: sentence, line, paragraph, section" }
 ---@type MdReadableKeymapAction
 M.toggle_focus = {
   callback = function()

@@ -32,7 +32,7 @@ local commands = {
 -- Fixed first arguments; used by completion and argument validation.
 ---@type table<string, string[]>
 local arguments = {
-  focus = { "on", "off", "toggle" },
+  focus = { "on", "off", "toggle", "sentence", "line", "paragraph", "section", "cycle" },
   theme = { "default", "dark", "light" },
   minimap = { "on", "off", "toggle", "focus" },
   images = { "allow", "deny" },
@@ -175,6 +175,16 @@ function M.action(command, args, opts)
   elseif command == "search" then
     require("md-readable.reader.search").open(s, #args > 0 and table.concat(args, " ") or nil)
   elseif command == "focus" then
+    local focus = require("md-readable.reader.focus")
+    -- A unit name (or "cycle") changes what stays bright and turns Focus on.
+    if args[1] == "cycle" or vim.tbl_contains(focus.units, args[1]) then
+      local unit = focus.set_unit(s, args[1])
+      if not s.focus_enabled then
+        s.focus_enabled = focus.set(s, true)
+      end
+      vim.api.nvim_echo({ { "md-readable: focus on the " .. unit } }, false, {})
+      return unit
+    end
     local enabled = args[1] == "on" or (args[1] ~= "off" and not s.focus_enabled)
     s.focus_enabled = enabled
     local range = opts.range and opts.range > 0 and { start_row = opts.line1 - 1, end_row = opts.line2 } or nil

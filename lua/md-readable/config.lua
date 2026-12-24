@@ -23,6 +23,7 @@ local M = {}
 
 ---@class MdReadableConfigFocus : MdReadableUserConfigFocus
 ---@field enable boolean Start Focus mode when a reading view opens
+---@field unit? MdReadableFocusUnit What stays bright: "sentence", "line", "paragraph" (default) or "section"
 ---@field coefficient number Dim ratio, 0 (foreground) .. 1 (background)
 ---@field span integer Extra paragraphs on each side
 ---@field bop string Vim pattern for the beginning of a paragraph
@@ -156,6 +157,7 @@ local M = {}
 
 ---@class MdReadableUserConfigFocus
 ---@field enable? boolean
+---@field unit? MdReadableFocusUnit
 ---@field coefficient? number
 ---@field span? integer
 ---@field bop? string
@@ -377,6 +379,10 @@ function M.setup(opts)
   assert(type(value.debounce) == "number" and value.debounce >= 0, "debounce must be nonnegative")
   assert(value.table.max_cell_width >= 3, "table.max_cell_width must be >= 3")
   assert(value.focus.coefficient >= 0 and value.focus.coefficient <= 1, "focus.coefficient must be between 0 and 1")
+  assert(
+    value.focus.unit == nil or vim.tbl_contains(require("md-readable.reader.focus").units, value.focus.unit),
+    'focus.unit must be "sentence", "line", "paragraph" or "section"'
+  )
   assert(value.float.width > 0 and value.float.width <= 1, "float.width must be a fraction between 0 and 1")
   assert(value.float.height > 0 and value.float.height <= 1, "float.height must be a fraction between 0 and 1")
   local alerts_err = require("md-readable.ui.alerts").validate(value.alerts)

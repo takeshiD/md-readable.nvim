@@ -98,7 +98,8 @@ setupは任意です。読書bufferのキーマップは[キーマップ](#キ�
 | `prev` / `next` / `heading-prev` / `heading-next` | 章・見出し移動                                                                                 |
 | `links` / `open`                                  | リンク一覧のfloat（Enterで開く、oで本文の位置へ、qで閉じる）、カーソル位置のリンク・セルを開く |
 | `search [pattern]`                                | 省略した内容を含む原文検索                                                                     |
-| `focus on/off/toggle`                             | 段落Focus。Visual範囲を指定して起動すると行範囲を固定                                          |
+| `focus on/off/toggle`                             | Focus。Visual範囲を指定して起動すると行範囲を固定                                              |
+| `focus sentence/line/paragraph/section/cycle`     | Focusで明るく残す単位を選ぶ（同時にFocusを有効化）。`cycle` は次の単位へ                       |
 | `theme default/dark/light`                        | 読書表示だけの配色変更                                                                         |
 | `minimap on/off/toggle/focus`                     | ミニマップ。カーソル移動で本文が追従、Enterで本文へ戻る                                        |
 | `expand` / `tab [index]`                          | 省略内容の展開、静的タブの選択                                                                 |
@@ -133,6 +134,8 @@ require("md-readable").setup({
   focus = {
     -- 読書表示を開いた時点でFocusを有効にする
     enable = true,
+    -- 明るく残す単位: "sentence"（文）、"line"（行）、"paragraph"（段落）、"section"（節）
+    unit = "paragraph",
     coefficient = 0.5,
     span = 0,
   },
@@ -269,6 +272,15 @@ alerts = {
 },
 ```
 
+Focusはカーソル周辺以外を暗くします。どこまで明るく残すかは `focus.unit` で決まり、`gZ` か `:MdReadable focus <単位>` でその読書表示だけ切り替えられます。
+
+| 単位        | 明るく残る範囲                                                                                   |
+| ---         | ---                                                                                              |
+| `sentence`  | カーソル位置の文。折り返しをまたいでも1文として扱う。見出し・リスト項目・表の行・コードの行はそれぞれ1つとして扱う |
+| `line`      | カーソル行（`focus.span` で上下の行数を追加）                                                    |
+| `paragraph` | 段落。次の空行までの行（`focus.span` で前後の段落を追加）。既定値                                |
+| `section`   | カーソルの上の見出しから、同じか上位レベルの次の見出しの手前まで。下位の節も含む                 |
+
 画像は元の大きさの行数を確保し、snacks.imageと同じ方法で画像の枠に収めます。`images.width`・`images.height`で枠を固定し（既定は本文幅と読書窓の高さ）、`min_width`・`max_width`・`min_height`・`max_height`で範囲を決めます。画像は縦横比を保ち、元の大きさより拡大しません。1文字分の大きさ（ピクセル）は端末から取得します。変換や取得が必要な画像は初めて表示した時に大きさを測り、一度描き直します。
 
 Mermaidの図はコードブロックの枠の中に、コードの代わりに表示します（見出しの行と背景色はそのまま）。図を描けない場合はコードを表示します。図は本文幅いっぱいに表示し、縦横比を保つのに必要な行数を確保します（上限は`mermaid.max_rows`）。図を初めて生成するまでは`images.height`の行数（未指定なら10）で表示し、生成後に一度描き直します。`mermaid.scale`はmmdcの出力倍率で、拡大してもぼやけないようにします。
@@ -317,6 +329,7 @@ git = {
 | `gO`        | `actions.outline`                               | 統合目次の開閉（別名） |
 | `gl`        | `actions.links`                                 | リンク一覧                                      |
 | `g/`        | `actions.search`                                | 省略した内容を含む原文検索                      |
+| `gZ`        | `actions.focus_unit`                            | Focusの単位を次へ（文・行・段落・節）           |
 | `gz`        | `actions.toggle_focus`                          | Focus切替。Visual選択中は選択行にFocus          |
 | `go`        | `actions.toggle_minimap`                        | ミニマップ                                      |
 | `za`        | `actions.expand`                                | 省略内容の展開・折りたたみ                      |
